@@ -8,12 +8,19 @@ import { useColorScheme } from "../useColorScheme";
 import WithTooltip from "../WithTooltip";
 import { SquircleToggle, SquircleToggleProps } from "./SquircleToggle";
 
-
 type Props = {
   /** Show the toggles in the nav bar only. For pages without the hero. */
   alwaysInNav?: boolean;
   /** Otherwise they show in place, and move to the nav bar while this is true */
   isInNav?: boolean;
+};
+
+/** Pages whose pre-AI version isn't at the same path: the list pages were
+ * sections of the old home page */
+const beforeAiPaths: Record<string, string> = {
+  "/": "/no-ai",
+  "/blog": "/no-ai#blog",
+  "/open-source": "/no-ai",
 };
 
 export const ExperienceToggles: FC<Props> = ({
@@ -45,7 +52,7 @@ export const ExperienceToggles: FC<Props> = ({
       onToggle: () => {
         // Show the switch flip, then go to this page on the pre-AI site
         setIsBeforeAi(true);
-        router.push(pathname === "/" ? "/no-ai" : `/no-ai${pathname}`);
+        router.push(beforeAiPaths[pathname ?? "/"] ?? `/no-ai${pathname}`);
       },
     },
     {
@@ -63,9 +70,7 @@ export const ExperienceToggles: FC<Props> = ({
   return (
     <>
       {!alwaysInNav && (
-        <div
-          className="flex flex-wrap justify-center gap-6 mt-14 sm:gap-10"
-        >
+        <div className="flex flex-wrap justify-center gap-6 mt-14 sm:gap-10">
           {toggles.map(({ id, ...toggle }) => (
             <SquircleToggle
               key={id}
@@ -88,7 +93,7 @@ export const ExperienceToggles: FC<Props> = ({
               </WithTooltip>
             ))}
           </div>,
-          navSlot
+          navSlot,
         )}
     </>
   );

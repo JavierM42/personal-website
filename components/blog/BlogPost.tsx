@@ -74,7 +74,7 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
           navbarContent={
             <>
               <ChevronRight className="-mx-6 scale-50 shrink-0" />
-              <Link href="/#blog">Blog</Link>
+              <Link href="/blog">Blog</Link>
               <ChevronRight className="-mx-6 scale-50 shrink-0" />
               <a
                 href="#slide-1"
