@@ -1,0 +1,170 @@
+import {
+  MotionValue,
+  useAnimationFrame,
+  useReducedMotion,
+} from "framer-motion";
+import { FC, useLayoutEffect, useRef } from "react";
+import { ColorScheme } from "../useColorScheme";
+
+type Props = {
+  /** The blob's center, in viewport coordinates */
+  x: number;
+  y: number;
+  /** The blob's size, animated by the caller so a click can read it */
+  radius: MotionValue<number>;
+  /** Shown inside the blob */
+  colorScheme: ColorScheme;
+  /** False while shrinking back into the toggle */
+  isOpen: boolean;
+  /** When it's back inside the toggle, or the page scrolled under it */
+  onClosed: () => void;
+  /** The radius it shrinks back to */
+  closedRadius: number;
+};
+
+/**
+ * A blob that shows the page in another color scheme, as a preview.
+ *
+ * It's a copy of the page (a DOM snapshot, not a second React render) in a
+ * fixed layer next to <body>, outside body.dark, so the copy can take the
+ * other scheme's real styles. A wobbling clip-path cuts it to a blob.
+ */
+export const ColorSchemeLens: FC<Props> = ({
+  x,
+  y,
+  radius,
+  colorScheme,
+  isOpen,
+  onClosed,
+  closedRadius,
+}) => {
+  const layerRef = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  useLayoutEffect(() => {
+    const layer = document.createElement("div");
+    layer.className = document.body.className;
+    layer.classList.add("color-scheme-lens");
+    layer.classList.toggle("dark", colorScheme === "dark");
+    layer.inert = true;
+    layer.setAttribute("aria-hidden", "true");
+    Object.assign(layer.style, {
+      position: "fixed",
+      inset: "0",
+      width: "auto",
+      overflow: "hidden",
+      pointerEvents: "none",
+      // Under the nav bar (z-40) and the contact dock (z-30), and under the
+      // toggle, which rises to z-21 while previewing: it grows from behind it
+      zIndex: "20",
+      ...(canBlurEdge()
+        ? {
+            maskImage: "linear-gradient(transparent, transparent)",
+            maskRepeat: "no-repeat",
+            maskSize: "100% 100%",
+          }
+        : { clipPath: "circle(0)" }),
+    });
+
+    // Offset by a margin, not a transform: a transform would move the copy's
+    // fixed elements (the nav, the dock) away from where the real ones are
+    const page = document.createElement("div");
+    page.style.marginTop = `${-window.scrollY}px`;
+    for (const child of Array.from(document.body.children)) {
+      if (child instanceof HTMLScriptElement) continue;
+      page.append(child.cloneNode(true));
+    }
+    // The real toggle shows above the blob, so the copy's would only peek out
+    for (const element of Array.from(
+      page.querySelectorAll<HTMLElement>("[data-color-scheme-preview]"),
+    )) {
+      element.style.visibility = "hidden";
+    }
+    // ids stay unique on the page; the copy is only looked at
+    for (const element of Array.from(page.querySelectorAll("[id]"))) {
+      if (!(element instanceof SVGElement)) element.removeAttribute("id");
+    }
+    layer.append(page);
+
+    // A sibling of <body>, so body.dark doesn't reach it
+    document.documentElement.append(layer);
+    layerRef.current = layer;
+
+    const close = () => onClosedRef.current();
+    window.addEventListener("scroll", close, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", close);
+      layer.remove();
+      layerRef.current = null;
+    };
+    // A new copy per preview: the page doesn't change while it's open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onClosedRef = useRef(onClosed);
+  onClosedRef.current = onClosed;
+
+  useAnimationFrame((time) => {
+    const layer = layerRef.current;
+    if (!layer) return;
+    const r = radius.get();
+    if (!isOpen && r <= closedRadius + 0.5) {
+      onClosedRef.current();
+      return;
+    }
+    // Still blobby with reduced motion, but it doesn't wobble
+    const path = blobPath(x, y, r, shouldReduceMotion ? 0 : time);
+    if (canBlurEdge()) layer.style.maskImage = blobMask(path, r);
+    else layer.style.clipPath = `path("${path}")`;
+  });
+
+  return null;
+};
+
+const POINTS = 6;
+
+/**
+ * Firefox loads an SVG mask image asynchronously, so a mask that changes
+ * every frame keeps dropping out. There it gets a hard-edged clip-path
+ * instead. No CSS.supports check tells the two apart, hence the engine check.
+ */
+const canBlurEdge = () => !CSS.supports("-moz-appearance", "none");
+/** How soft the blob's edge is at full size; smaller blobs get less */
+const MAX_BLUR = 14;
+
+/**
+ * The blob as a mask: a white shape with a blurred edge, so the preview
+ * fades into the page around it. A clip-path could only cut a hard edge.
+ */
+const blobMask = (path: string, radius: number) => {
+  const blur = Math.min(MAX_BLUR, radius * 0.08);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${window.innerWidth}" height="${window.innerHeight}"><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur.toFixed(1)}"/></filter><path d="${path}" fill="white" filter="url(#b)"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+
+/** A closed, smooth blob around (x, y) whose edge wobbles over time */
+const blobPath = (x: number, y: number, radius: number, time: number) => {
+  const points = Array.from({ length: POINTS }, (_, i) => {
+    const angle = (i / POINTS) * Math.PI * 2 + time * 0.0002;
+    const wobble =
+      1 +
+      0.07 * Math.sin(time * 0.0018 + i * 2.1) +
+      0.04 * Math.sin(time * 0.0031 + i * 1.3);
+    return [
+      x + Math.cos(angle) * radius * wobble,
+      y + Math.sin(angle) * radius * wobble,
+    ];
+  });
+
+  // Catmull-Rom through the points, as cubic Béziers
+  const at = (i: number) => points[(i + POINTS) % POINTS];
+  const round = (n: number) => n.toFixed(1);
+  let path = `M ${round(at(0)[0])} ${round(at(0)[1])}`;
+  for (let i = 0; i < POINTS; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    path += ` C ${round(c1[0])} ${round(c1[1])}, ${round(c2[0])} ${round(c2[1])}, ${round(p2[0])} ${round(p2[1])}`;
+  }
+  return `${path} Z`;
+};

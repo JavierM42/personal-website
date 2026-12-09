@@ -10,8 +10,9 @@
  * without color. The rules below that used them are marked with "colors:".
  */
 
-/* v3 config: darkMode: "selector" */
-@custom-variant dark (&:where(.dark, .dark *));
+/* v3 config: darkMode: "selector". A .light inside .dark opts back out,
+ * e.g. the color scheme toggle previewing light mode */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
 /* Keep v3 behavior: hover styles also apply on touch devices */
 @custom-variant hover (&:hover);
@@ -111,7 +112,9 @@
     scroll-snap-type: y mandatory;
   }
 
-  body {
+  /* The color scheme preview is a copy of the page, outside <body> */
+  body,
+  .color-scheme-lens {
     @apply font-sans antialiased w-screen overflow-x-clip bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
   }
 
@@ -127,6 +130,17 @@
 
   * {
     @apply transition-colors;
+  }
+
+  /* While the color scheme switches, see useColorScheme */
+  .no-transitions * {
+    transition: none !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
   }
 
   p {
