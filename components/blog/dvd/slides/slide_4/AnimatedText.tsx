@@ -6,8 +6,8 @@ const AnimatedText = ({
   containerRef,
   finalOffset,
 }: {
-  slideRef: RefObject<HTMLDivElement>;
-  containerRef: RefObject<HTMLDivElement>;
+  slideRef: RefObject<HTMLDivElement | null>;
+  containerRef: RefObject<HTMLDivElement | null>;
   finalOffset: number;
 }) => {
   const { scrollYProgress: exitProgress } = useScroll({

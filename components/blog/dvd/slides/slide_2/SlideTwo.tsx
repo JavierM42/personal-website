@@ -9,7 +9,7 @@ import FiveMinutesLater from "./five-minutes-later.png";
 export default function SlideTwo({
   containerRef,
 }: {
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
 }) {
   const slideRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: exitProgress } = useScroll({
@@ -50,6 +50,7 @@ export default function SlideTwo({
           <div className="w-8 h-8 rounded-full shadow-md md:w-16 md:h-16 shrink-0">
             <Image
               src="/javi.jpg"
+              alt="Javi"
               width="64"
               height="64"
               className="w-16 h-16 rounded-full"
@@ -70,7 +71,11 @@ export default function SlideTwo({
         className="absolute aspect-[4/3] w-64 top-[calc(100%-72px)] pointer-events-none"
         style={{ opacity, y }}
       >
-        <Image src={FiveMinutesLater} className="rounded-lg" />
+        <Image
+          src={FiveMinutesLater}
+          alt="Five minutes later"
+          className="rounded-lg"
+        />
       </motion.div>
     </Slide>
   );

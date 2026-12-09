@@ -33,7 +33,6 @@ export default function Leverage() {
         y: ["0%", "-22%", "0%"],
         transition: {
           duration: 4,
-          easings: ["easeInOut", "easeIn"],
         },
       });
     }

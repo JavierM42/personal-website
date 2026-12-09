@@ -6,7 +6,7 @@ import Slide from "../../../Slide";
 export default function SlideSeven({
   containerRef,
 }: {
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
 }) {
   const slideRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: exitProgress } = useScroll({

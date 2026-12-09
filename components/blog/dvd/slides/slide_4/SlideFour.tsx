@@ -15,7 +15,7 @@ export default function SlideFour({
   finalY,
 }: {
   finalY?: number;
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
 }) {
   const { height: windowHeight } = useWindowSize();
   const textRef = useRef<HTMLDivElement>(null);

@@ -23,7 +23,7 @@ type Props = {
   metaImage: string;
   metaVideo?: string;
   children: ReactNode;
-  handle?: RefObject<PaginationControls>;
+  handle?: RefObject<PaginationControls | null>;
 };
 
 const BlogPost = forwardRef<HTMLDivElement, Props>(
@@ -31,8 +31,8 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
     { title, description, metaImage, metaVideo, children, handle },
     forwardedRef
   ) => {
-    const localRef = useRef<HTMLDivElement>();
-    const ref: RefObject<HTMLDivElement> = (forwardedRef as any) || localRef;
+    const localRef = useRef<HTMLDivElement>(null);
+    const ref: RefObject<HTMLDivElement | null> = (forwardedRef as any) || localRef;
 
     const { height: windowHeight } = useWindowSize();
 
@@ -74,7 +74,7 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
     return (
       <>
         <Head>
-          <title>{title} | Javier Morales</title>
+          <title>{`${title} | Javier Morales`}</title>
           <meta name="description" content={description} />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />

@@ -10,7 +10,7 @@ const spring = {
   type: "spring",
   stiffness: 300,
   damping: 30,
-};
+} as const;
 
 type Props = {
   children: ReactNode;

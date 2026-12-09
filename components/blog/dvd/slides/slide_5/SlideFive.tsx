@@ -8,7 +8,7 @@ export default function SlideFive({
   containerRef,
   setFinalY,
 }: {
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
   setFinalY: (y: number) => void;
 }) {
   const { height: windowHeight } = useWindowSize();

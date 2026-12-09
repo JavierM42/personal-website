@@ -6,7 +6,6 @@ import {
   Placement,
   shift,
   useDelayGroup,
-  useDelayGroupContext,
   useDismiss,
   useFloating,
   useFocus,
@@ -52,20 +51,12 @@ const WithTooltip: FC<WithTooltipProps> = ({
   const isDisabled = !text;
 
   const idRef = useRef(uniqueId());
-  const { delay, setCurrentId } = useDelayGroupContext();
 
   const [open, setOpen] = useState(false);
 
   const onOpenChange = useCallback(
-    (open: boolean) => {
-      const newValue = open && !isDisabled;
-      setOpen(newValue);
-
-      if (newValue) {
-        setCurrentId(idRef.current);
-      }
-    },
-    [idRef, setCurrentId, isDisabled]
+    (open: boolean) => setOpen(open && !isDisabled),
+    [isDisabled]
   );
 
   const { x, y, refs, strategy, context } = useFloating({
@@ -76,6 +67,9 @@ const WithTooltip: FC<WithTooltipProps> = ({
     whileElementsMounted: autoUpdate,
   });
 
+  // Registers this tooltip in the surrounding FloatingDelayGroup, if any
+  const { delay } = useDelayGroup(context, { id: idRef.current });
+
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useHover(context, {
       delay: instant ? 0 : delay,
@@ -84,7 +78,6 @@ const WithTooltip: FC<WithTooltipProps> = ({
     useFocus(context),
     useRole(context, { role: "tooltip" }),
     useDismiss(context, { referencePress: true }),
-    useDelayGroup(context, { id: idRef.current }),
   ]);
 
   const mergedReferenceRef = useMergeRefs([
@@ -98,11 +91,13 @@ const WithTooltip: FC<WithTooltipProps> = ({
     <>
       {cloneElement(
         children,
-        getReferenceProps({
-          ...children.props,
-          ref: mergedReferenceRef,
+        {
+          ...getReferenceProps({
+            ...(children.props as Record<string, unknown>),
+            ref: mergedReferenceRef,
+          }),
           tooltip: text,
-        })
+        } as Record<string, unknown>
       )}
       <FloatingPortal>
         <AnimatePresence>

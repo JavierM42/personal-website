@@ -7,7 +7,7 @@ export default function SlideNine({
   containerRef,
   setFinalPosition,
 }: {
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
   setFinalPosition: (value: { x: number; y: number }) => void;
 }) {
   const { width: windowWidth, height: windowHeight } = useWindowSize();
@@ -57,6 +57,7 @@ export default function SlideNine({
           <div className="w-8 h-8 rounded-full shadow-md md:w-16 md:h-16 shrink-0">
             <Image
               src="/javi.jpg"
+              alt="Javi"
               width="64"
               height="64"
               className="rounded-full"
@@ -76,6 +77,7 @@ export default function SlideNine({
           <div className="w-8 h-8 rounded-full shadow-md md:w-16 md:h-16 shrink-0">
             <Image
               src="/javi.jpg"
+              alt="Javi"
               width="64"
               height="64"
               className="w-16 h-16 rounded-full"

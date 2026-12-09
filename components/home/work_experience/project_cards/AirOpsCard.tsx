@@ -15,7 +15,7 @@ const ClearSessionCard = ({
 }) => (
   <WorkExperienceCard
     icon={{
-      node: <Image src={AiropsSquare} className="rounded-[20%]" />,
+      node: <Image src={AiropsSquare} alt="" className="rounded-[20%]" />,
       placement: {
         centered: {
           top: "50%",

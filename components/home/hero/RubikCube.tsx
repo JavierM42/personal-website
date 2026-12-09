@@ -1,7 +1,7 @@
 import { Placement, useMergeRefs } from "@floating-ui/react";
 import {
   AnimatePresence,
-  AnimationControls,
+  LegacyAnimationControls,
   motion,
   useAnimation,
   useReducedMotion,
@@ -399,7 +399,7 @@ export default function RubikCube() {
   const transientB = useRef<SVGPathElement>(null);
   const transientC = useRef<SVGPathElement>(null);
 
-  const CONTROLS: Record<Tile, AnimationControls> = {
+  const CONTROLS: Record<Tile, LegacyAnimationControls> = {
     topLeft: useAnimation(),
     topCenter: useAnimation(),
     topRight: useAnimation(),

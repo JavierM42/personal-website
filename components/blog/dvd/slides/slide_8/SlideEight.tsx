@@ -10,8 +10,8 @@ const AnimatedText = ({
   containerRef,
   finalOffset,
 }: {
-  slideRef: RefObject<HTMLDivElement>;
-  containerRef: RefObject<HTMLDivElement>;
+  slideRef: RefObject<HTMLDivElement | null>;
+  containerRef: RefObject<HTMLDivElement | null>;
   finalOffset: { x: number; y: number };
 }) => {
   const { scrollYProgress: exitProgress } = useScroll({
@@ -34,7 +34,7 @@ export default function SlideEight({
   finalPosition,
 }: {
   finalPosition?: { x: number; y: number };
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
 }) {
   const { width: windowWidth, height: windowHeight } = useWindowSize();
   const textRef = useRef<HTMLDivElement>(null);
