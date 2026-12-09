@@ -60,7 +60,7 @@ export default function Home() {
             <OpenSource />
             <BlogPosts />
             <div>
-              <SectionHeader id="dev-notes" heading="Dev notes" count={11} />
+              <SectionHeader id="dev-notes" heading="Dev notes" count={9} />
               <DevNotesSection />
             </div>
             <div>
