@@ -34,6 +34,20 @@
   }
 }
 
+/*
+ * True squircle (superellipse) where corner-shape is supported; a rounded
+ * rectangle elsewhere. A full 50% radius with corner-shape: squircle gives
+ * the classic |x|^4 + |y|^4 = 1 shape.
+ */
+@utility squircle {
+  border-radius: 28%;
+
+  @supports (corner-shape: squircle) {
+    border-radius: 50%;
+    corner-shape: squircle;
+  }
+}
+
 @utility font-pt-sans {
   font-family: "PT Sans", sans-serif;
 }
@@ -80,8 +94,7 @@
 
   body {
     font-family: "PT Sans", sans-serif;
-    /* colors: was bg-background */
-    @apply w-screen overflow-x-clip;
+    @apply w-screen overflow-x-clip bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
   }
 
   h2 {

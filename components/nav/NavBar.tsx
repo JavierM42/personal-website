@@ -36,7 +36,7 @@ const DevNotesNavSwitch: FC = () => {
 
 export const NavBar: FC<Props> = ({ children }) => {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex items-center w-full gap-4 px-4 shadow-xl h-14 shadow-primary/10 bg-surface/40 backdrop-blur-sm">
+    <header className="fixed inset-x-0 top-0 z-40 flex items-center w-full gap-4 px-4 h-14 border-b border-neutral-200/70 bg-neutral-50/70 dark:border-neutral-800/70 dark:bg-neutral-950/70 backdrop-blur-sm">
       <div className="relative flex items-center flex-1 h-full gap-6 overflow-x-clip">
         <Link href="/">
           <span className="font-[Nunito] text-lg hover:underline text-primary cursor-pointer">

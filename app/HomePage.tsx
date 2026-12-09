@@ -8,6 +8,7 @@ import { SectionHeader } from "../components/home/SectionHeader";
 import { BlogPosts } from "../components/home/blog_posts";
 import { DevNote } from "../components/home/dev_notes/DevNote";
 import { DevNotesSection } from "../components/home/dev_notes/DevNotesSection";
+import { ExperienceHero } from "../components/home/hero/ExperienceHero";
 import RubikCube from "../components/home/hero/RubikCube";
 import OpenSourceCards from "../components/home/open_source/OpenSourceCards";
 import WorkExperienceCards from "../components/home/work_experience/WorkExperienceCards";
@@ -30,16 +31,19 @@ export default function Home() {
         </div>
       }
     >
-      <div className="relative flex flex-col max-w-[58rem] px-4 pt-16 mx-auto leading-loose text-on-background">
-        <DevNote className="absolute w-60 top-44 left-0 rotate-[-3deg]">
-          The favicon tracks the cube state (<i>with declarative syntax!</i>).
-          <br />
-          As the state changes, a <code>{"next/head"}</code> block receives it
-          as a prop and updates SVG markup inside a{" "}
-          <code>{"<link rel=“icon”>"}</code> element.
-        </DevNote>
-        <div className="max-w-full mx-auto mt-24 mb-12 w-[440px] aspect-square">
-          <RubikCube />
+      <div className="relative flex flex-col max-w-[58rem] px-4 pt-16 mx-auto leading-loose">
+        <ExperienceHero />
+        <div className="relative">
+          <DevNote className="absolute w-60 top-20 left-0 rotate-[-3deg]">
+            The favicon tracks the cube state (<i>with declarative syntax!</i>).
+            <br />
+            As the state changes, a <code>{"next/head"}</code> block receives
+            it as a prop and updates SVG markup inside a{" "}
+            <code>{"<link rel=“icon”>"}</code> element.
+          </DevNote>
+          <div className="max-w-full mx-auto mt-24 mb-12 w-[440px] aspect-square">
+            <RubikCube />
+          </div>
         </div>
         <div>
           <h1 className="z-10 mt-6 mb-2 text-6xl font-bold text-center text-primary">
