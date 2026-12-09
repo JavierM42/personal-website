@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import { FC, ReactNode, Suspense } from "react";
-import DarkModeToggle from "../DarkModeToggle";
 import Switch from "../Switch";
-import { DevNote } from "../home/dev_notes/DevNote";
 import Link from "next/link";
 
 type Props = {
   children?: ReactNode;
+  /** Receives the element at the right end, see NavSlotContext */
+  slotRef?: (element: HTMLElement | null) => void;
 };
 
 const DevNotesNavSwitch: FC = () => {
@@ -34,7 +34,7 @@ const DevNotesNavSwitch: FC = () => {
   );
 };
 
-export const NavBar: FC<Props> = ({ children }) => {
+export const NavBar: FC<Props> = ({ children, slotRef }) => {
   return (
     <header className="fixed inset-x-0 top-0 z-40 flex items-center w-full gap-4 px-4 h-14 border-b border-neutral-200/70 bg-neutral-50/70 dark:border-neutral-800/70 dark:bg-neutral-950/70 backdrop-blur-sm">
       <div className="relative flex items-center flex-1 h-full gap-6 overflow-x-clip">
@@ -48,13 +48,7 @@ export const NavBar: FC<Props> = ({ children }) => {
       <Suspense fallback={null}>
         <DevNotesNavSwitch />
       </Suspense>
-      <DarkModeToggle />
-      <DevNote className="absolute w-56 top-16 right-3 rotate-[2deg]">
-        The dark mode toggle adds or removes the <code>dark</code> class to the
-        body, which is then picked up by the{" "}
-        <code>tailwind-mode-aware-colors</code> plugin. I set the default mode
-        with the <code>prefers-color-scheme</code> media query.
-      </DevNote>
+      <div ref={slotRef} className="flex items-center" />
     </header>
   );
 };

@@ -9,6 +9,7 @@ import {
   useRef,
 } from "react";
 import ChevronRight from "../../public/chevron-right.svg";
+import { ExperienceToggles } from "../experience/ExperienceToggles";
 import Layout from "../Layout";
 import { SquareButton } from "../SquareButton";
 
@@ -84,6 +85,7 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
             </>
           }
         >
+          <ExperienceToggles alwaysInNav />
           <div
             className="relative w-full h-screen overflow-y-auto leading-loose md:px-4 md:snap-y md:snap-mandatory text-on-background scroll-smooth"
             ref={ref}
