@@ -70,9 +70,10 @@ export default function DarkModeToggle() {
           cx="20"
           cy="20"
           fill="none"
+          // framer-motion writes r as a CSS property, which needs a unit
           variants={{
-            light: { r: 10 },
-            dark: { r: 19 },
+            light: { r: "10px" },
+            dark: { r: "19px" },
           }}
           transition={shouldReduceMotion ? { duration: 0 } : undefined}
         />
