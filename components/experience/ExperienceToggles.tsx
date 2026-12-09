@@ -3,14 +3,12 @@ import { FC, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ClaudeCodeLogo } from "../ClaudeCodeLogo";
 import { ColorSchemeIcon } from "../ColorSchemeIcon";
-import { useNavSlot } from "../nav/NavSlot";
+import { NAV_HEIGHT, useNavSlot } from "../nav/NavSlot";
 import { useColorScheme } from "../useColorScheme";
 import { useScrolledPast } from "../useScrolledPast";
 import WithTooltip from "../WithTooltip";
 import { SquircleToggle, SquircleToggleProps } from "./SquircleToggle";
 
-/** Height of the fixed nav bar (h-14) */
-const NAV_HEIGHT = 56;
 /** Move to the nav bar this far before the toggles reach it, while still fully visible */
 const MOVE_AHEAD = 16;
 

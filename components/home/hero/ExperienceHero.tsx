@@ -1,9 +1,28 @@
-import { FC } from "react";
+import { useReducedMotion } from "framer-motion";
+import { FC, useRef } from "react";
 import { ExperienceToggles } from "../../experience/ExperienceToggles";
+import { NAV_HEIGHT } from "../../nav/NavSlot";
+import { StartButton } from "./StartButton";
 
 export const ExperienceHero: FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  // Scroll so the content after the hero starts right under the nav bar
+  const scrollToContent = () => {
+    const section = sectionRef.current;
+    if (!section) return;
+    window.scrollTo({
+      top: section.getBoundingClientRect().bottom + window.scrollY - NAV_HEIGHT,
+      behavior: shouldReduceMotion ? "instant" : "smooth",
+    });
+  };
+
   return (
-    <section className="flex flex-col items-center justify-center min-h-[calc(100svh-4rem)] py-16 text-center">
+    <section
+      ref={sectionRef}
+      className="flex flex-col items-center justify-center min-h-[calc(100svh-4rem)] py-16 text-center"
+    >
       <h1 className="text-5xl font-bold tracking-tight sm:text-7xl text-balance">
         Welcome to my portfolio
       </h1>
@@ -11,6 +30,7 @@ export const ExperienceHero: FC = () => {
         Choose your experience
       </p>
       <ExperienceToggles />
+      <StartButton onClick={scrollToContent} />
     </section>
   );
 };
