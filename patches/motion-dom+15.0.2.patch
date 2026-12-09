@@ -1,0 +1,42 @@
+diff --git a/node_modules/motion-dom/dist/cjs/index.js b/node_modules/motion-dom/dist/cjs/index.js
+index 31f964e..a43972a 100644
+--- a/node_modules/motion-dom/dist/cjs/index.js
++++ b/node_modules/motion-dom/dist/cjs/index.js
+@@ -9319,6 +9319,9 @@ const starting = [];
+  */
+ const isCorrecting = (node) => {
+     const { projectionDelta, treeScale } = node;
++    // Patched: a re-measured node can keep its layer before its delta is recalculated
++    if (!projectionDelta)
++        return false;
+     if (projectionDelta.x.scale * treeScale.x !== 1 ||
+         projectionDelta.y.scale * treeScale.y !== 1) {
+         const values = node.animationValues || node.latestValues;
+diff --git a/node_modules/motion-dom/dist/es/projection/node/create-projection-node.mjs b/node_modules/motion-dom/dist/es/projection/node/create-projection-node.mjs
+index 77e9afb..0a2a23d 100644
+--- a/node_modules/motion-dom/dist/es/projection/node/create-projection-node.mjs
++++ b/node_modules/motion-dom/dist/es/projection/node/create-projection-node.mjs
+@@ -75,6 +75,9 @@ const starting = [];
+  */
+ const isCorrecting = (node) => {
+     const { projectionDelta, treeScale } = node;
++    // Patched: a re-measured node can keep its layer before its delta is recalculated
++    if (!projectionDelta)
++        return false;
+     if (projectionDelta.x.scale * treeScale.x !== 1 ||
+         projectionDelta.y.scale * treeScale.y !== 1) {
+         const values = node.animationValues || node.latestValues;
+diff --git a/node_modules/motion-dom/dist/motion-dom.dev.js b/node_modules/motion-dom/dist/motion-dom.dev.js
+index 1a94de5..04c64e0 100644
+--- a/node_modules/motion-dom/dist/motion-dom.dev.js
++++ b/node_modules/motion-dom/dist/motion-dom.dev.js
+@@ -9310,6 +9310,9 @@
+      */
+     const isCorrecting = (node) => {
+         const { projectionDelta, treeScale } = node;
++        // Patched: a re-measured node can keep its layer before its delta is recalculated
++        if (!projectionDelta)
++            return false;
+         if (projectionDelta.x.scale * treeScale.x !== 1 ||
+             projectionDelta.y.scale * treeScale.y !== 1) {
+             const values = node.animationValues || node.latestValues;

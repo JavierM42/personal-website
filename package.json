@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "tsc": "tsc",
-    "build:no-ai-css": "npm --prefix no-ai/css install && npm --prefix no-ai/css run build"
+    "build:no-ai-css": "npm --prefix no-ai/css install && npm --prefix no-ai/css run build",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
@@ -33,6 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "hsl-to-hex": "^1.0.0",
     "lodash": "^4.18.1",
+    "patch-package": "^8.0.1",
     "postcss": "^8.5.34",
     "tailwind-material-colors": "^3.2.3",
     "tailwindcss": "^4.3.5",
