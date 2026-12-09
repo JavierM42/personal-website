@@ -10,7 +10,6 @@ import { BlogPosts } from "../components/home/blog_posts";
 import { DevNote } from "../components/home/dev_notes/DevNote";
 import { DevNotesSection } from "../components/home/dev_notes/DevNotesSection";
 import { ExperienceHero } from "../components/home/hero/ExperienceHero";
-import RubikCube from "../components/home/hero/RubikCube";
 import { OpenSource } from "../components/home/open_source/OpenSource";
 import { WorkExperience } from "../components/home/work/WorkExperience";
 
@@ -43,24 +42,10 @@ export default function Home() {
           <About />
           <main className="max-w-full mt-32 space-y-48 overflow-x-visible">
             <WorkExperience />
-            <div className="relative">
-              <DevNote className="absolute w-60 top-20 left-0 rotate-[-3deg]">
-                The favicon tracks the cube state (
-                <i>with declarative syntax!</i>
-                ).
-                <br />
-                As the state changes, a <code>{"next/head"}</code> block
-                receives it as a prop and updates SVG markup inside a{" "}
-                <code>{"<link rel=“icon”>"}</code> element.
-              </DevNote>
-              <div className="max-w-full mx-auto w-[440px] aspect-square">
-                <RubikCube />
-              </div>
-            </div>
             <OpenSource />
             <BlogPosts />
             <div>
-              <SectionHeader id="dev-notes" heading="Dev notes" count={9} />
+              <SectionHeader id="dev-notes" heading="Dev notes" count={5} />
               <DevNotesSection />
             </div>
             <div>
