@@ -15,7 +15,7 @@ export default function Home() {
         <div className="hidden md:contents">
           <a href="#about">About</a>
           <a href="#work-experience">Work</a>
-          <a href="#open-source">Open Source</a>
+          <a href="#open-source">Open source</a>
           <a href="#blog">Blog</a>
           <a href="#contact">Contact</a>
         </div>
@@ -23,19 +23,17 @@ export default function Home() {
     >
       <div
         data-scroll-snap
-        className="relative flex flex-col max-w-[58rem] px-4 pt-16 mx-auto leading-loose"
+        className="relative flex flex-col max-w-4xl px-6 pt-16 mx-auto"
       >
         <ExperienceHero />
         {/* One tall snap area: scrolling off the hero always lands here, right under the nav */}
-        <div className="snap-start scroll-mt-14">
+        <main className="pb-24 snap-start scroll-mt-14 divide-y divide-neutral-200 dark:divide-neutral-800">
           <About />
-          <main className="max-w-full mt-32 space-y-48 overflow-x-visible">
-            <WorkExperience />
-            <OpenSource />
-            <BlogPosts />
-            <Contact />
-          </main>
-        </div>
+          <WorkExperience />
+          <OpenSource />
+          <BlogPosts />
+          <Contact />
+        </main>
       </div>
     </Layout>
   );

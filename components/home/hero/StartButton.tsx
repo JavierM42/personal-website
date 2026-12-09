@@ -20,7 +20,12 @@ export const StartButton: FC<Props> = ({ onClick }) => {
       if (window.scrollY > 0) return;
       arrow.start({
         y: [0, 5, 0],
-        transition: { duration: 0.6, ease: "easeInOut", repeat: 1, repeatDelay: 0.15 },
+        transition: {
+          duration: 0.6,
+          ease: "easeInOut",
+          repeat: 1,
+          repeatDelay: 0.15,
+        },
       });
     }, NUDGE_DELAY_MS);
     return () => window.clearTimeout(timeout);

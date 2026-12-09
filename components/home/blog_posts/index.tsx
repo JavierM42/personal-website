@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import Link from "next/link";
 import { FC, useState } from "react";
-import { SectionHeader } from "../SectionHeader";
+import { Section } from "../Section";
 import { Post, posts, Tag, tags } from "./posts";
 
 const cardClassName =
@@ -61,11 +61,10 @@ export const BlogPosts: FC = () => {
   const [filter, setFilter] = useState<Tag | null>(null);
 
   return (
-    <section className="max-w-4xl mx-auto">
-      <SectionHeader id="blog" heading="Blog" count={posts.length} />
+    <Section id="blog" heading="Blog" count={posts.length}>
       <ul
         aria-label="Filter by tag"
-        className="flex flex-wrap gap-2 p-0 m-0 mb-6 -mt-4 list-none"
+        className="flex flex-wrap gap-2 p-0 m-0 mb-6 list-none"
       >
         {tags.map((tag) => {
           const isSelected = filter === tag;
@@ -100,6 +99,6 @@ export const BlogPosts: FC = () => {
             </li>
           ))}
       </ul>
-    </section>
+    </Section>
   );
 };

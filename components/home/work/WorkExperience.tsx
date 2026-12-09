@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { FC, KeyboardEvent, useId, useRef, useState } from "react";
-import { SectionHeader } from "../SectionHeader";
+import { Section } from "../Section";
 import { roles, skills } from "./roles";
 
 const Tag: FC<{ children: string }> = ({ children }) => (
@@ -39,10 +39,10 @@ const PX_PER_MONTH = 6;
 /** Room for a label (name and dates) before the next one */
 const LABEL_HEIGHT = 44;
 /** A consultancy's line, on the left of its roles' lanes */
-const BAND_LINE_WIDTH = 4;
-const BAND_LINE_GAP = 4;
+const BAND_LINE_WIDTH = 3;
+const BAND_LINE_GAP = 3;
 /** A role of its own (not through a consultancy) */
-const OWN_BAR_WIDTH = 14;
+const OWN_BAR_WIDTH = 10;
 /**
  * A consultancy's roles: its line, the gap and a role's bar add up to the
  * width of a role of its own.
@@ -297,7 +297,7 @@ export const WorkExperience: FC = () => {
           <span
             className={classNames(
               "leading-snug transition-colors",
-              role.via ? "font-semibold" : "text-xl font-bold",
+              role.via ? "font-medium" : "text-lg font-semibold tracking-tight",
               isSelected
                 ? "text-neutral-900 dark:text-neutral-100"
                 : isHovered
@@ -307,7 +307,7 @@ export const WorkExperience: FC = () => {
           >
             {role.company}
           </span>
-          <span className="text-xs leading-snug text-neutral-500 whitespace-nowrap">
+          <span className="font-mono text-xs leading-snug text-neutral-500 whitespace-nowrap">
             {shortDates(role.dates)}
           </span>
         </span>
@@ -319,8 +319,7 @@ export const WorkExperience: FC = () => {
     roles[selectedIndex];
 
   return (
-    <section className="max-w-4xl mx-auto">
-      <SectionHeader id="work-experience" heading="Work" />
+    <Section id="work-experience" heading="Work">
       <ul aria-label="Skills" className="flex flex-wrap gap-2 mb-10">
         {skills.map((skill) => (
           <Tag key={skill}>{skill}</Tag>
@@ -346,7 +345,7 @@ export const WorkExperience: FC = () => {
           className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
         >
           {/* The selector already names the role: the title links its website instead */}
-          <h3 className="m-0 text-2xl font-semibold leading-snug">
+          <h3 className="m-0 text-2xl font-semibold tracking-tight leading-snug">
             {website ? (
               <a
                 href={website.href}
@@ -386,6 +385,6 @@ export const WorkExperience: FC = () => {
           )}
         </div>
       </div>
-    </section>
+    </Section>
   );
 };

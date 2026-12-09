@@ -1,16 +1,11 @@
 import { FC } from "react";
 import GitHubLogo from "../../../assets/github.svg";
-import { SectionHeader } from "../SectionHeader";
+import { Section } from "../Section";
 import { projects } from "./projects";
 
 /** Open source projects as cards, each linking to its repository */
 export const OpenSource: FC = () => (
-  <section className="max-w-4xl mx-auto">
-    <SectionHeader
-      id="open-source"
-      heading="Open Source"
-      count={projects.length}
-    />
+  <Section id="open-source" heading="Open source" count={projects.length}>
     <ul className="grid gap-4 p-0 m-0 list-none sm:grid-cols-2">
       {projects.map(({ name, repo, description }) => (
         <li key={repo} className="flex">
@@ -40,5 +35,5 @@ export const OpenSource: FC = () => (
         </li>
       ))}
     </ul>
-  </section>
+  </Section>
 );

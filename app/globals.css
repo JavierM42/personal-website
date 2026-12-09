@@ -17,6 +17,8 @@
 @custom-variant hover (&:hover);
 
 @theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --shadow-lg: 0 0px 15px -1px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 0px 25px -3px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
@@ -54,16 +56,12 @@
  * round one of the same radius, so it gets twice the radius.
  */
 @utility squircle-corners {
-  border-radius: 1.5rem;
+  border-radius: 1rem;
 
   @supports (corner-shape: squircle) {
-    border-radius: 3rem;
+    border-radius: 2rem;
     corner-shape: squircle;
   }
-}
-
-@utility font-pt-sans {
-  font-family: "PT Sans", sans-serif;
 }
 
 @layer base {
@@ -96,10 +94,8 @@
   h3,
   h4,
   h5,
-  h6,
-  button {
-    font-family: "Nunito", sans-serif;
-    font-weight: 700;
+  h6 {
+    font-weight: 600;
   }
 
   html {
@@ -116,8 +112,7 @@
   }
 
   body {
-    font-family: "PT Sans", sans-serif;
-    @apply w-screen overflow-x-clip bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
+    @apply font-sans antialiased w-screen overflow-x-clip bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
   }
 
   h2 {

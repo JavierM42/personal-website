@@ -1,7 +1,7 @@
 import { FC } from "react";
 import GitHubLogo from "../../assets/github.svg";
 import LinkedInLogo from "../../assets/linkedin.svg";
-import { SectionHeader } from "./SectionHeader";
+import { Section } from "./Section";
 
 const focusClassName =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100";
@@ -10,9 +10,8 @@ const secondaryClassName = `inline-flex items-center gap-2 h-12 px-5 rounded-ful
 
 /** The closing section: how to get in touch */
 export const Contact: FC = () => (
-  <section className="max-w-4xl pb-32 mx-auto">
-    <SectionHeader id="contact" heading="Contact" />
-    <p className="mt-0 mb-8 text-lg leading-relaxed sm:text-xl text-neutral-700 dark:text-neutral-300">
+  <Section id="contact" heading="Contact">
+    <p className="max-w-2xl mt-0 mb-8 text-lg leading-relaxed sm:text-xl text-neutral-700 dark:text-neutral-300">
       I'm open to new opportunities. Email is the best way to reach me.
     </p>
     <div className="flex flex-wrap items-center gap-3">
@@ -41,5 +40,5 @@ export const Contact: FC = () => (
         GitHub
       </a>
     </div>
-  </section>
+  </Section>
 );
