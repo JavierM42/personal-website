@@ -3,13 +3,18 @@ import {
   useAnimationFrame,
   useReducedMotion,
 } from "framer-motion";
-import { FC, useLayoutEffect, useRef } from "react";
+import { FC, RefObject, useLayoutEffect, useRef } from "react";
 import { ColorScheme } from "../useColorScheme";
 
 type Props = {
-  /** The blob's center, in viewport coordinates */
+  /** The toggle's center, in viewport coordinates: where the blob starts */
   x: number;
   y: number;
+  /** The cursor, which the blob's center leans toward as it grows */
+  pointerX: MotionValue<number>;
+  pointerY: MotionValue<number>;
+  /** Kept up to date with the blob's center, so a click can grow from it */
+  centerRef: RefObject<{ x: number; y: number }>;
   /** The blob's size, animated by the caller so a click can read it */
   radius: MotionValue<number>;
   /** Shown inside the blob */
@@ -32,6 +37,9 @@ type Props = {
 export const ColorSchemeLens: FC<Props> = ({
   x,
   y,
+  pointerX,
+  pointerY,
+  centerRef,
   radius,
   colorScheme,
   isOpen,
@@ -104,6 +112,9 @@ export const ColorSchemeLens: FC<Props> = ({
   const onClosedRef = useRef(onClosed);
   onClosedRef.current = onClosed;
 
+  const center = useRef<{ x: number; y: number } | null>(null);
+  const lastTime = useRef(0);
+
   useAnimationFrame((time) => {
     const layer = layerRef.current;
     if (!layer) return;
@@ -112,8 +123,34 @@ export const ColorSchemeLens: FC<Props> = ({
       onClosedRef.current();
       return;
     }
+
+    // Small, it stays behind the toggle; growing, it leans toward the cursor
+    const follow = Math.min(1, Math.max(0, (r - closedRadius) / FOLLOW_AFTER));
+    const target = {
+      x: x + (pointerX.get() - x) * follow,
+      y: y + (pointerY.get() - y) * follow,
+    };
+    // Trails the cursor a little, the same at any frame rate
+    const elapsed = time - lastTime.current;
+    lastTime.current = time;
+    const ease =
+      !center.current || shouldReduceMotion
+        ? 1
+        : 1 - Math.exp(-elapsed / FOLLOW_LAG_MS);
+    const previous = center.current ?? target;
+    center.current = {
+      x: previous.x + (target.x - previous.x) * ease,
+      y: previous.y + (target.y - previous.y) * ease,
+    };
+    centerRef.current = center.current;
+
     // Still blobby with reduced motion, but it doesn't wobble
-    const path = blobPath(x, y, r, shouldReduceMotion ? 0 : time);
+    const path = blobPath(
+      center.current.x,
+      center.current.y,
+      r,
+      shouldReduceMotion ? 0 : time,
+    );
     if (canBlurEdge()) layer.style.maskImage = blobMask(path, r);
     else layer.style.clipPath = `path("${path}")`;
   });
@@ -122,6 +159,10 @@ export const ColorSchemeLens: FC<Props> = ({
 };
 
 const POINTS = 6;
+/** How much it has to grow, in px, before it fully follows the cursor */
+const FOLLOW_AFTER = 120;
+/** How far behind the cursor the center trails */
+const FOLLOW_LAG_MS = 120;
 
 /**
  * Firefox loads an SVG mask image asynchronously, so a mask that changes

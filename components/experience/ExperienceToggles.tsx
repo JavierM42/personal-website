@@ -74,6 +74,13 @@ export const ExperienceToggles: FC<Props> = ({
   // The color scheme preview: a blob growing out of the toggle while hovered
   const shouldReduceMotion = useReducedMotion();
   const lensRadius = useMotionValue(0);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const lensCenter = useRef({ x: 0, y: 0 });
+  const movePointer = (event: PointerEvent<HTMLButtonElement>) => {
+    pointerX.set(event.clientX);
+    pointerY.set(event.clientY);
+  };
   const [lens, setLens] = useState<{
     x: number;
     y: number;
@@ -145,6 +152,7 @@ export const ExperienceToggles: FC<Props> = ({
     | "onToggle"
     | "onPointerEnter"
     | "onPointerLeave"
+    | "onPointerMove"
     | "previewColorScheme"
   > & { id: string })[] = [
     {
@@ -176,7 +184,11 @@ export const ExperienceToggles: FC<Props> = ({
       previewColorScheme: lens ? otherColorScheme : undefined,
       hoverLabel: `Switch to ${otherColorScheme}`,
       isOn: colorScheme === "dark",
-      onPointerEnter: openLens,
+      onPointerEnter: (event) => {
+        movePointer(event);
+        openLens(event);
+      },
+      onPointerMove: movePointer,
       onPointerLeave: closeLens,
       onToggle: (event) => {
         window.clearTimeout(lensTimer.current);
@@ -184,7 +196,7 @@ export const ExperienceToggles: FC<Props> = ({
         const rect = squircleRect(event.currentTarget);
         // The new scheme grows out of the preview, or out of the toggle
         const origin = lens
-          ? { x: lens.x, y: lens.y, radius: lensRadius.get() }
+          ? { ...lensCenter.current, radius: lensRadius.get() }
           : {
               x: rect.left + rect.width / 2,
               y: rect.top + rect.height / 2,
@@ -237,6 +249,9 @@ export const ExperienceToggles: FC<Props> = ({
         <ColorSchemeLens
           x={lens.x}
           y={lens.y}
+          pointerX={pointerX}
+          pointerY={pointerY}
+          centerRef={lensCenter}
           radius={lensRadius}
           colorScheme={otherColorScheme}
           isOpen={lens.isOpen}
