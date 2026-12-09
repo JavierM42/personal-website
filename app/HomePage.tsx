@@ -1,10 +1,8 @@
 "use client";
 
-import GitHubLogo from "../assets/github.svg";
-import LinkedInLogo from "../assets/linkedin.svg";
-import ExternalLink from "../components/ExternalLink";
 import Layout from "../components/Layout";
 import { About } from "../components/home/About";
+import { Contact } from "../components/home/Contact";
 import { BlogPosts } from "../components/home/blog_posts";
 import { ExperienceHero } from "../components/home/hero/ExperienceHero";
 import { OpenSource } from "../components/home/open_source/OpenSource";
@@ -19,6 +17,7 @@ export default function Home() {
           <a href="#work-experience">Work</a>
           <a href="#open-source">Open Source</a>
           <a href="#blog">Blog</a>
+          <a href="#contact">Contact</a>
         </div>
       }
     >
@@ -34,30 +33,8 @@ export default function Home() {
             <WorkExperience />
             <OpenSource />
             <BlogPosts />
-            <div>
-              <p className="mt-10 text-center">
-                Drop me a line at{" "}
-                <a href="mailto:hi@javiermorales.dev">hi@javiermorales.dev</a>{" "}
-                ✉️
-              </p>
-            </div>
+            <Contact />
           </main>
-          <footer className="flex items-center justify-center w-full h-20 space-x-2 text-sm">
-            <ExternalLink
-              href="https://github.com/JavierM42"
-              className="flex items-center justify-center w-12 h-12 transition-colors rounded-full text-primary hover:bg-surface/40"
-              label="GitHub @JavierM42"
-            >
-              <GitHubLogo className="w-8 h-8" />
-            </ExternalLink>
-            <ExternalLink
-              href="https://www.linkedin.com/in/javierm42/"
-              className="flex items-center justify-center w-12 h-12 transition-colors rounded-full text-primary hover:bg-surface/40"
-              label="LinkedIn /javierm42"
-            >
-              <LinkedInLogo className="w-6 h-6" />
-            </ExternalLink>
-          </footer>
         </div>
       </div>
     </Layout>
