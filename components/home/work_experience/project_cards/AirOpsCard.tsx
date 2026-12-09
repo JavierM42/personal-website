@@ -40,18 +40,27 @@ const ClearSessionCard = ({
         className="h-9 text-[#09090B] dark:text-white"
       />
     }
-    collapsedTitle="LLM workflows that drive growth"
+    collapsedTitle="Series B · Greylock"
     content={
       <>
         <p>
-          With AirOps, teams launch AI workflows that use the best AI models,
-          techniques, and data sources to drive profitable growth.
+          AirOps is a content engineering platform that helps brands win
+          visibility in AI search. Marketing teams use it to track how they
+          appear in AI answers and to run workflows that create and refresh
+          content at scale.
         </p>
-        <p>I joined the team as a Senior Frontend Engineer in 2024.</p>
+        <p>
+          As the second Frontend Engineer on the team, I helped shape the
+          design system and shipped features across the product, including an
+          AI assistant that builds and edits workflows live in the editor as
+          you chat with it. I joined in 2024, while the product was still a
+          general LLM workflow builder, and helped it grow through the move to
+          AI search.
+        </p>
       </>
     }
     className="border-black shadow-black/10 dark:shadow-white/10"
-    dates="August 2024 - Present"
+    dates="August 2024 - December 2026"
     techs={[
       {
         name: "TypeScript",
