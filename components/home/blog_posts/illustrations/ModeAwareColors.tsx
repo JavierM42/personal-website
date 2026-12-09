@@ -7,31 +7,31 @@ export default function ModeAwareColors() {
   const darkTop = useAnimation();
 
   useEffect(() => {
-    light.set({ x: "18%", y: "-18%" });
-    dark.set({ x: "-18%", y: "18%" });
-    darkTop.set({ x: "-18%", y: "18%", opacity: 0 });
+    light.set({ x: "18px", y: "-18px" });
+    dark.set({ x: "-18px", y: "18px" });
+    darkTop.set({ x: "-18px", y: "18px", opacity: 0 });
   });
 
   const animate = async () => {
     light.start({
-      x: "50%",
-      y: "-50%",
+      x: "50px",
+      y: "-50px",
       transition: {
         duration: 1.2,
         delay: 1,
       },
     });
     darkTop.start({
-      x: "-50%",
-      y: "50%",
+      x: "-50px",
+      y: "50px",
       transition: {
         duration: 1.2,
         delay: 1,
       },
     });
     await dark.start({
-      x: "-50%",
-      y: "50%",
+      x: "-50px",
+      y: "50px",
       transition: {
         duration: 1.2,
         delay: 1,
@@ -40,46 +40,46 @@ export default function ModeAwareColors() {
     if (!ref.current) return;
     darkTop.set({ opacity: 1 });
     light.start({
-      x: "32%",
-      y: "-32%",
+      x: "32px",
+      y: "-32px",
       transition: {
         duration: 0.9,
       },
     });
     darkTop.start({
-      x: "-32%",
-      y: "32%",
+      x: "-32px",
+      y: "32px",
       transition: {
         duration: 0.9,
       },
     });
     await dark.start({
-      x: "-32%",
-      y: "32%",
+      x: "-32px",
+      y: "32px",
       transition: {
         duration: 0.9,
       },
     });
     if (!ref.current) return;
     light.start({
-      x: "0%",
-      y: "0%",
+      x: "0px",
+      y: "0px",
       transition: {
         duration: 1.2,
         delay: 1,
       },
     });
     darkTop.start({
-      x: "0%",
-      y: "0%",
+      x: "0px",
+      y: "0px",
       transition: {
         duration: 1.2,
         delay: 1,
       },
     });
     await dark.start({
-      x: "0%",
-      y: "0%",
+      x: "0px",
+      y: "0px",
       transition: {
         duration: 1.2,
         delay: 1,
@@ -88,22 +88,22 @@ export default function ModeAwareColors() {
     if (!ref.current) return;
     darkTop.set({ opacity: 0 });
     light.start({
-      x: "18%",
-      y: "-18%",
+      x: "18px",
+      y: "-18px",
       transition: {
         duration: 0.9,
       },
     });
     darkTop.start({
-      x: "-18%",
-      y: "18%",
+      x: "-18px",
+      y: "18px",
       transition: {
         duration: 0.9,
       },
     });
     await dark.start({
-      x: "-18%",
-      y: "18%",
+      x: "-18px",
+      y: "18px",
       transition: {
         duration: 0.9,
       },

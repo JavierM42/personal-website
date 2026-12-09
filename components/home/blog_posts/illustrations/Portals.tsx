@@ -6,12 +6,12 @@ export default function Portals() {
   const cube2 = useAnimation();
 
   useEffect(() => {
-    cube2.set({ x: "-50%" });
+    cube2.set({ x: "-50px" });
   }, []);
 
   const animateCube1 = async () => {
     await cube1.start({
-      x: "50%",
+      x: "50px",
       transition: {
         duration: 2,
         delay: 1,
@@ -19,7 +19,7 @@ export default function Portals() {
     });
     if (!ref.current) return;
     await cube1.start({
-      x: "0%",
+      x: "0px",
       transition: {
         duration: 2,
         delay: 1,
@@ -29,7 +29,7 @@ export default function Portals() {
 
   const animateCube2 = async () => {
     await cube2.start({
-      x: "0%",
+      x: "0px",
       transition: {
         duration: 2,
         delay: 1,
@@ -37,7 +37,7 @@ export default function Portals() {
     });
     if (!ref.current) return;
     await cube2.start({
-      x: "-50%",
+      x: "-50px",
       transition: {
         duration: 2,
         delay: 1,

@@ -14,13 +14,13 @@ export default function Screenshots() {
   // }, []);
 
   useEffect(() => {
-    top.set({ y: "-24%" });
-    bottom.set({ y: "24%" });
+    top.set({ y: "-24px" });
+    bottom.set({ y: "24px" });
   });
 
   const animateShutter = async () => {
     await shutter.start({
-      y: "3%",
+      y: "3px",
       transition: {
         duration: 0.1,
         delay: 1,
@@ -28,7 +28,7 @@ export default function Screenshots() {
     });
     if (!ref.current) return;
     await shutter.start({
-      y: "0%",
+      y: "0px",
       transition: {
         duration: 0.3,
       },
@@ -57,14 +57,14 @@ export default function Screenshots() {
 
   const animateFrame = async () => {
     bottom.start({
-      y: "0%",
+      y: "0px",
       transition: {
         duration: 0.1,
         delay: 1.1,
       },
     });
     await top.start({
-      y: "0%",
+      y: "0px",
       transition: {
         duration: 0.1,
         delay: 1.1,
@@ -72,13 +72,13 @@ export default function Screenshots() {
     });
     if (!ref.current) return;
     bottom.start({
-      y: "24%",
+      y: "24px",
       transition: {
         duration: 0.15,
       },
     });
     await top.start({
-      y: "-24%",
+      y: "-24px",
       transition: {
         duration: 0.15,
       },

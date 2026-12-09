@@ -30,7 +30,7 @@ export default function Leverage() {
   const animateCube = async () => {
     if (ref.current) {
       cube.start({
-        y: ["0%", "-22%", "0%"],
+        y: ["0px", "-22px", "0px"],
         transition: {
           duration: 4,
         },
@@ -78,7 +78,13 @@ export default function Leverage() {
           x2="70"
           y1="90"
           y2="90"
-          style={{ originX: "50%", originY: "90%", rotate: "25deg" }}
+          style={{
+            // Pivot on the fulcrum tip at (50, 90) in viewBox units
+            transformBox: "view-box",
+            originX: "50%",
+            originY: "90%",
+            rotate: "25deg",
+          }}
           animate={lever}
         />
         <polygon points="45,99 50,90 55,99" fill="none" />

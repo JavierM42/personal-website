@@ -217,69 +217,69 @@ const HALF_TURNS: Record<
   Record<Direction, { x?: string; y?: string }>
 > = {
   topLeft: {
-    up: { y: `${-tileOffsetFromCenter("topLeft").y - 5 * HT_HALF_TILE}%` },
-    down: { y: `${-tileOffsetFromCenter("topLeft").y + HT_HALF_TILE}%` },
-    left: { x: `${-tileOffsetFromCenter("topLeft").x - 5 * HT_HALF_TILE}%` },
-    right: { x: `${-tileOffsetFromCenter("topLeft").x + HT_HALF_TILE}%` },
+    up: { y: `${-tileOffsetFromCenter("topLeft").y - 5 * HT_HALF_TILE}px` },
+    down: { y: `${-tileOffsetFromCenter("topLeft").y + HT_HALF_TILE}px` },
+    left: { x: `${-tileOffsetFromCenter("topLeft").x - 5 * HT_HALF_TILE}px` },
+    right: { x: `${-tileOffsetFromCenter("topLeft").x + HT_HALF_TILE}px` },
   },
   topCenter: {
-    up: { y: `${-tileOffsetFromCenter("topCenter").y - 5 * HT_HALF_TILE}%` },
-    down: { y: `${-tileOffsetFromCenter("topCenter").y + HT_HALF_TILE}%` },
-    left: { x: `${-tileOffsetFromCenter("topCenter").x - 3 * HT_HALF_TILE}%` },
-    right: { x: `${-tileOffsetFromCenter("topCenter").x + 3 * HT_HALF_TILE}%` },
+    up: { y: `${-tileOffsetFromCenter("topCenter").y - 5 * HT_HALF_TILE}px` },
+    down: { y: `${-tileOffsetFromCenter("topCenter").y + HT_HALF_TILE}px` },
+    left: { x: `${-tileOffsetFromCenter("topCenter").x - 3 * HT_HALF_TILE}px` },
+    right: { x: `${-tileOffsetFromCenter("topCenter").x + 3 * HT_HALF_TILE}px` },
   },
   topRight: {
-    up: { y: `${-tileOffsetFromCenter("topRight").y - 5 * HT_HALF_TILE}%` },
-    down: { y: `${-tileOffsetFromCenter("topRight").y + HT_HALF_TILE}%` },
-    left: { x: `${-tileOffsetFromCenter("topRight").x - HT_HALF_TILE}%` },
-    right: { x: `${-tileOffsetFromCenter("topRight").x + 5 * HT_HALF_TILE}%` },
+    up: { y: `${-tileOffsetFromCenter("topRight").y - 5 * HT_HALF_TILE}px` },
+    down: { y: `${-tileOffsetFromCenter("topRight").y + HT_HALF_TILE}px` },
+    left: { x: `${-tileOffsetFromCenter("topRight").x - HT_HALF_TILE}px` },
+    right: { x: `${-tileOffsetFromCenter("topRight").x + 5 * HT_HALF_TILE}px` },
   },
   centerLeft: {
-    up: { y: `${-3 * HT_HALF_TILE}%` },
-    down: { y: `${3 * HT_HALF_TILE}%` },
-    left: { x: `${-tileOffsetFromCenter("centerLeft").x - 5 * HT_HALF_TILE}%` },
-    right: { x: `${-tileOffsetFromCenter("centerLeft").x + HT_HALF_TILE}%` },
+    up: { y: `${-3 * HT_HALF_TILE}px` },
+    down: { y: `${3 * HT_HALF_TILE}px` },
+    left: { x: `${-tileOffsetFromCenter("centerLeft").x - 5 * HT_HALF_TILE}px` },
+    right: { x: `${-tileOffsetFromCenter("centerLeft").x + HT_HALF_TILE}px` },
   },
   centerCenter: {
-    up: { y: `${-3 * HT_HALF_TILE}%` },
-    down: { y: `${3 * HT_HALF_TILE}%` },
-    left: { x: `${-3 * HT_HALF_TILE}%` },
-    right: { x: `${3 * HT_HALF_TILE}%` },
+    up: { y: `${-3 * HT_HALF_TILE}px` },
+    down: { y: `${3 * HT_HALF_TILE}px` },
+    left: { x: `${-3 * HT_HALF_TILE}px` },
+    right: { x: `${3 * HT_HALF_TILE}px` },
   },
   centerRight: {
-    up: { y: `${-3 * HT_HALF_TILE}%` },
-    down: { y: `${3 * HT_HALF_TILE}%` },
-    left: { x: `${-tileOffsetFromCenter("centerRight").x - HT_HALF_TILE}%` },
+    up: { y: `${-3 * HT_HALF_TILE}px` },
+    down: { y: `${3 * HT_HALF_TILE}px` },
+    left: { x: `${-tileOffsetFromCenter("centerRight").x - HT_HALF_TILE}px` },
     right: {
-      x: `${-tileOffsetFromCenter("centerRight").x + 5 * HT_HALF_TILE}%`,
+      x: `${-tileOffsetFromCenter("centerRight").x + 5 * HT_HALF_TILE}px`,
     },
   },
   bottomLeft: {
-    up: { y: `${-tileOffsetFromCenter("bottomLeft").y - HT_HALF_TILE}%` },
-    down: { y: `${-tileOffsetFromCenter("bottomLeft").y + 5 * HT_HALF_TILE}%` },
-    left: { x: `${-tileOffsetFromCenter("bottomLeft").x - 5 * HT_HALF_TILE}%` },
-    right: { x: `${-tileOffsetFromCenter("bottomLeft").x + HT_HALF_TILE}%` },
+    up: { y: `${-tileOffsetFromCenter("bottomLeft").y - HT_HALF_TILE}px` },
+    down: { y: `${-tileOffsetFromCenter("bottomLeft").y + 5 * HT_HALF_TILE}px` },
+    left: { x: `${-tileOffsetFromCenter("bottomLeft").x - 5 * HT_HALF_TILE}px` },
+    right: { x: `${-tileOffsetFromCenter("bottomLeft").x + HT_HALF_TILE}px` },
   },
   bottomCenter: {
-    up: { y: `${-tileOffsetFromCenter("bottomCenter").y - HT_HALF_TILE}%` },
+    up: { y: `${-tileOffsetFromCenter("bottomCenter").y - HT_HALF_TILE}px` },
     down: {
-      y: `${-tileOffsetFromCenter("bottomCenter").y + 5 * HT_HALF_TILE}%`,
+      y: `${-tileOffsetFromCenter("bottomCenter").y + 5 * HT_HALF_TILE}px`,
     },
     left: {
-      x: `${-tileOffsetFromCenter("bottomCenter").x - 3 * HT_HALF_TILE}%`,
+      x: `${-tileOffsetFromCenter("bottomCenter").x - 3 * HT_HALF_TILE}px`,
     },
     right: {
-      x: `${-tileOffsetFromCenter("bottomCenter").x + 3 * HT_HALF_TILE}%`,
+      x: `${-tileOffsetFromCenter("bottomCenter").x + 3 * HT_HALF_TILE}px`,
     },
   },
   bottomRight: {
-    up: { y: `${-tileOffsetFromCenter("bottomRight").y - HT_HALF_TILE}%` },
+    up: { y: `${-tileOffsetFromCenter("bottomRight").y - HT_HALF_TILE}px` },
     down: {
-      y: `${-tileOffsetFromCenter("bottomRight").y + 5 * HT_HALF_TILE}%`,
+      y: `${-tileOffsetFromCenter("bottomRight").y + 5 * HT_HALF_TILE}px`,
     },
-    left: { x: `${-tileOffsetFromCenter("bottomRight").x - HT_HALF_TILE}%` },
+    left: { x: `${-tileOffsetFromCenter("bottomRight").x - HT_HALF_TILE}px` },
     right: {
-      x: `${-tileOffsetFromCenter("bottomRight").x + 5 * HT_HALF_TILE}%`,
+      x: `${-tileOffsetFromCenter("bottomRight").x + 5 * HT_HALF_TILE}px`,
     },
   },
 };
@@ -314,12 +314,12 @@ const fullTurnTranslation: (
 ) => { x?: string; y?: string } = (tile, direction) =>
   ["up", "down"].includes(direction)
     ? {
-        y: `${-tileOffsetFromCenter(tile).y + (direction == "up" ? -30 : 30)}%`,
+        y: `${-tileOffsetFromCenter(tile).y + (direction == "up" ? -30 : 30)}px`,
       }
     : {
         x: `${
           -tileOffsetFromCenter(tile).x + (direction === "left" ? -30 : 30)
-        }%`,
+        }px`,
       };
 
 const fullTurnTransform: (
@@ -336,34 +336,34 @@ const fullTurnTransform: (
 };
 
 const TRANSIENT_GROUP_INITIAL_STATE: Record<Direction, any> = {
-  left: { x: "30%", y: "0%", scaleX: 0, scaleY: 1 },
-  right: { x: "-30%", y: "0%", scaleX: 0, scaleY: 1 },
-  up: { x: "0%", y: "50%", scaleX: 1, scaleY: 0 },
-  down: { x: "0%", y: "-10%", scaleX: 1, scaleY: 0 },
+  left: { x: "30px", y: "0px", scaleX: 0, scaleY: 1 },
+  right: { x: "-30px", y: "0px", scaleX: 0, scaleY: 1 },
+  up: { x: "0px", y: "50px", scaleX: 1, scaleY: 0 },
+  down: { x: "0px", y: "-10px", scaleX: 1, scaleY: 0 },
 };
 
 const TRANSIENT_GROUP_HALF_TURN: Record<Direction, any> = {
   left: {
-    x: `${3 * HT_HALF_TILE}%`,
-    y: "0%",
+    x: `${3 * HT_HALF_TILE}px`,
+    y: "0px",
     scaleX: HALF_TURN_SCALE,
     scaleY: 1,
   },
   right: {
-    x: `${-3 * HT_HALF_TILE}%`,
-    y: "0%",
+    x: `${-3 * HT_HALF_TILE}px`,
+    y: "0px",
     scaleX: HALF_TURN_SCALE,
     scaleY: 1,
   },
   up: {
-    x: "0%",
-    y: `${3 * HT_HALF_TILE}%`,
+    x: "0px",
+    y: `${3 * HT_HALF_TILE}px`,
     scaleX: 1,
     scaleY: HALF_TURN_SCALE,
   },
   down: {
-    x: "0%",
-    y: `${10 - 3 * HT_HALF_TILE}%`,
+    x: "0px",
+    y: `${10 - 3 * HT_HALF_TILE}px`,
     scaleX: 1,
     scaleY: HALF_TURN_SCALE,
   },
@@ -468,8 +468,8 @@ export default function RubikCube() {
         transition: { duration: duration / 2, ease: "easeIn" },
       });
       await transientGroup.start({
-        x: "0%",
-        y: "0%",
+        x: "0px",
+        y: "0px",
         scaleX: 1,
         scaleY: 1,
         transition: { duration: duration / 2, ease: "easeOut" },
@@ -478,8 +478,8 @@ export default function RubikCube() {
     for (const tile of tiles) {
       // hack, if using set we get an ugly white flash
       await CONTROLS[tile].start({
-        x: "0%",
-        y: "0%",
+        x: "0px",
+        y: "0px",
         scaleX: 1,
         scaleY: 1,
         transition: { duration: 0 },
@@ -926,7 +926,12 @@ export default function RubikCube() {
               className={FACE_CLASSNAME[cubeState.front[tile]]}
             />
           ))}
-          <motion.g animate={transientGroup}>
+          <motion.g
+            animate={transientGroup}
+            // framer-motion 10 measured this group while its paths were empty, so it
+            // scaled from the viewBox origin. The turn animations are tuned for that.
+            style={{ transformBox: "view-box", originX: 0, originY: 0 }}
+          >
             <motion.path ref={transientA} d="" />
             <motion.path ref={transientB} d="" />
             <motion.path ref={transientC} d="" />

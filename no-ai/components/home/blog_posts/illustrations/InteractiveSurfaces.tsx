@@ -10,7 +10,7 @@ export default function InteractiveSurfaces() {
     base.start({
       rotateX: "0deg",
       rotateZ: "0deg",
-      y: "0%",
+      y: "0px",
       transition: {
         duration: 1.2,
         delay: 1,
@@ -37,7 +37,7 @@ export default function InteractiveSurfaces() {
       base.start({
         rotateX: "45deg",
         rotateZ: "45deg",
-        y: "17%",
+        y: "17px",
         transition: {
           duration: 1.2,
           delay: 1,
@@ -54,7 +54,7 @@ export default function InteractiveSurfaces() {
       await content.start({
         rotateX: "45deg",
         rotateZ: "45deg",
-        y: "-17%",
+        y: "-17px",
         transition: {
           duration: 1.2,
           delay: 1,
@@ -89,7 +89,7 @@ export default function InteractiveSurfaces() {
         <motion.polygon
           points="26,26 26,74 74,74 74,26"
           className="fill-primary-container stroke-primary"
-          style={{ rotateX: "45deg", rotateZ: "45deg", y: "17%" }}
+          style={{ rotateX: "45deg", rotateZ: "45deg", y: "17px" }}
           animate={base}
         />
         <motion.polygon
@@ -103,7 +103,7 @@ export default function InteractiveSurfaces() {
           cx="50"
           cy="50"
           className="fill-primary stroke-primary"
-          style={{ rotateX: "45deg", rotateZ: "45deg", y: "-17%" }}
+          style={{ rotateX: "45deg", rotateZ: "45deg", y: "-17px" }}
           animate={content}
         />
       </svg>
