@@ -34,7 +34,7 @@ export const ExperienceToggles: FC<Props> = ({
   > & { id: string })[] = [
     {
       id: "experience",
-      label: isBeforeAi ? "Before AI" : "With AI",
+      label: isBeforeAi ? "Before AI" : "Built with AI",
       icon: (
         <ClaudeCodeLogo
           banned={isBeforeAi}
