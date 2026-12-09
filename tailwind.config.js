@@ -2,7 +2,7 @@ const { withMaterialColors } = require("tailwind-material-colors");
 
 module.exports = withMaterialColors(
   {
-    content: ["components/**/*", "pages/**/*"],
+    content: ["components/**/*", "pages/**/*", "no-ai/**/*"],
     darkMode: "selector",
     plugins: [],
     theme: {
