@@ -1,6 +1,5 @@
-import { FC } from "react";
+import { FC, useEffect } from "react";
 import { FaceColor, Tile } from "./RubikCube";
-import Head from "next/head";
 
 const FACE_COLOR: Record<FaceColor, string> = {
   red: "#ff7645",
@@ -16,13 +15,12 @@ type Props = {
 };
 
 export const RubikFavicon: FC<Props> = ({ face }) => {
-  return typeof window !== "undefined" ? (
-    <Head>
-      <link
-        key={JSON.stringify(face)}
-        rel="icon"
-        href={`data:image/svg+xml;base64,${window.btoa(
-          `
+  useEffect(() => {
+    // Added last in <head>, so browsers prefer it over the default favicon
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.href = `data:image/svg+xml;base64,${window.btoa(
+      `
     <svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" stroke="black" stroke-width="1">
     <polygon points="0,0 0,10 10,10 10,0" fill="${FACE_COLOR[face.topLeft]}" />
     <polygon points="10,0 20,0 20,10 10,10" fill="${
@@ -51,8 +49,10 @@ export const RubikFavicon: FC<Props> = ({ face }) => {
     }" />
   </svg>
        `
-        )}`}
-      />
-    </Head>
-  ) : null;
+    )}`;
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [face]);
+
+  return null;
 };

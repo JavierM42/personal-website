@@ -63,7 +63,7 @@ export default function OpenSourceCards() {
               value="react-line-wrapping-input"
               placeholder="react-line-wrapping-input"
               containerClassName="-m-1 rounded-md border border-outline/20 hover:border-outline/60 focus-within:border-outline/60 transition-colors"
-              className="p-1 bg-transparent focus:outline-none"
+              className="p-1 bg-transparent focus:outline-hidden"
             />
           }
           content="☝️ A customizable input-like component with line wrapping and autosizing."

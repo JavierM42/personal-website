@@ -33,7 +33,7 @@ const TryDynamicColor: FC = () => {
           <motion.button
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="px-6 py-3 text-sm font-bold transition-all rounded-lg shadow text-on-surface gradient-button from-red-container to-green-container hover:scale-[1.02] hover:shadow-md dark:shadow-black"
+            className="px-6 py-3 text-sm font-bold transition-all rounded-lg shadow-sm text-on-surface gradient-button from-red-container to-green-container hover:scale-[1.02] hover:shadow-md dark:shadow-black"
             onClick={() => setIsExpanded(true)}
             style={
               {

@@ -20,7 +20,7 @@ export const posts: BlogPostCardProps[] = [
   {
     illustration: (
       <div
-        className="w-full h-10 mt-12 transition-all rounded-lg shadow pointer-events-none text-on-surface gradient-button from-red-container to-green-container dark:shadow-black"
+        className="w-full h-10 mt-12 transition-all rounded-lg shadow-sm pointer-events-none text-on-surface gradient-button from-red-container to-green-container dark:shadow-black"
         style={
           {
             "--tw-gradient-via": "rgb(var(--color-purple-container) / 1)",

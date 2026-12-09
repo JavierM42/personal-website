@@ -1,3 +1,5 @@
+"use client";
+
 import GitHubLogo from "../assets/github.svg";
 import LinkedInLogo from "../assets/linkedin.svg";
 import ExternalLink from "../components/ExternalLink";

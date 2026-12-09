@@ -23,7 +23,7 @@ export const SectionHeader: FC<Props> = ({
       {rightContent}
       <div
         role="presentation"
-        className="absolute top-8 -left-6 lg:-left-20 text-[90px] lg:text-[180px] select-none -z-1 text-primary/10 whitespace-nowrap blur-sm pointer-events-none"
+        className="absolute top-8 -left-6 lg:-left-20 text-[90px] lg:text-[180px] select-none -z-1 text-primary/10 whitespace-nowrap blur-xs pointer-events-none"
       >
         {heading}
       </div>

@@ -1,6 +1,6 @@
 import type { AppProps } from "next/app";
 import { Analytics } from "@vercel/analytics/react";
-import "../styles/styles.css";
+import "../no-ai/css/generated.css";
 import Head from "next/head";
 
 function MyApp({ Component, pageProps }: AppProps) {

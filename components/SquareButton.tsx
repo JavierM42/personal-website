@@ -27,7 +27,7 @@ export const SquareButton: FC<Props> = ({
       <button
         {...(props as any)}
         className={classNames(
-          "flex items-center justify-center shadow-lg focus:outline-none bg-surface/40 hover:bg-surface/60 active:bg-surface/70 focus-visible:ring ring-primary-container text-primary shadow-primary-container transition-colors",
+          "flex items-center justify-center shadow-lg focus:outline-hidden bg-surface/40 hover:bg-surface/60 active:bg-surface/70 focus-visible:ring-3 ring-primary-container text-primary shadow-primary-container transition-colors",
           small ? "w-6 h-6 rounded-md" : "w-10 h-10 rounded-xl",
           className
         )}

@@ -27,7 +27,7 @@ export default function SlideTen() {
       />
       <Paragraph>This is the result:</Paragraph>
 
-      <div className="w-48 h-4 mb-4 border rounded-sm border-primary">
+      <div className="w-48 h-4 mb-4 border rounded-xs border-primary">
         <div
           className={classNames(
             styles["do-not-do-this"],

@@ -1,11 +1,24 @@
 import Link from "next/link";
-import { FC, useState } from "react";
+import { FC, Suspense, useState } from "react";
 import Switch from "../../Switch";
 import { DevNote } from "./DevNote";
 import { useDevNotesState } from "./useDevNotesState";
 
+const DevNotesToggle: FC<{ showDevNotes: boolean }> = ({ showDevNotes }) => (
+  <Link href={`?notes=${!showDevNotes}`} scroll={false}>
+    <Switch
+      tooltip={showDevNotes ? "Hide dev notes" : "Show dev notes"}
+      tooltipPlacement="right"
+      isOn={showDevNotes}
+    />
+  </Link>
+);
+
+const DevNotesToggleFromQuery: FC = () => (
+  <DevNotesToggle showDevNotes={useDevNotesState()} />
+);
+
 export const DevNotesSection: FC = () => {
-  const showDevNotes = useDevNotesState();
   const [fastAnimation, setFastAnimation] = useState(false);
 
   return (
@@ -24,13 +37,9 @@ export const DevNotesSection: FC = () => {
           Toggle the switch to show floating developer notes.
         </p>
         <div className="justify-center hidden w-full lg:flex">
-          <Link href={`?notes=${!showDevNotes}`} scroll={false}>
-            <Switch
-              tooltip={showDevNotes ? "Hide dev notes" : "Show dev notes"}
-              tooltipPlacement="right"
-              isOn={showDevNotes}
-            />
-          </Link>
+          <Suspense fallback={<DevNotesToggle showDevNotes={false} />}>
+            <DevNotesToggleFromQuery />
+          </Suspense>
         </div>
         <DevNote className="absolute w-72 -top-40 -right-64 rotate-[-3deg]">
           There's a very subtle animation on the gradient background.

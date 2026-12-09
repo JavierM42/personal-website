@@ -1,5 +1,4 @@
 import { useWindowSize } from "@uidotdev/usehooks";
-import Head from "next/head";
 import Link from "next/link";
 import {
   ReactNode,
@@ -19,16 +18,13 @@ export type PaginationControls = {
 
 type Props = {
   title: string;
-  description: string;
-  metaImage: string;
-  metaVideo?: string;
   children: ReactNode;
   handle?: RefObject<PaginationControls | null>;
 };
 
 const BlogPost = forwardRef<HTMLDivElement, Props>(
   (
-    { title, description, metaImage, metaVideo, children, handle },
+    { title, children, handle },
     forwardedRef
   ) => {
     const localRef = useRef<HTMLDivElement>(null);
@@ -73,15 +69,6 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
 
     return (
       <>
-        <Head>
-          <title>{`${title} | Javier Morales`}</title>
-          <meta name="description" content={description} />
-          <meta property="og:title" content={title} />
-          <meta property="og:description" content={description} />
-          <meta property="og:image" content={metaImage} />
-          {metaVideo && <meta property="og:video" content={metaVideo} />}
-          <meta name="author" content="Javier Morales" />
-        </Head>
         <Layout
           navbarContent={
             <>

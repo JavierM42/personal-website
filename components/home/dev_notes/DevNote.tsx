@@ -1,4 +1,4 @@
-import { FC, ReactNode, useState, useId } from "react";
+import { FC, ReactNode, Suspense, useState, useId } from "react";
 import { useDevNotesState } from "./useDevNotesState";
 import classNames from "classnames";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -8,7 +8,13 @@ type Props = {
   className: string;
 };
 
-export const DevNote: FC<Props> = ({ children, className }) => {
+export const DevNote: FC<Props> = (props) => (
+  <Suspense fallback={null}>
+    <DevNoteContent {...props} />
+  </Suspense>
+);
+
+const DevNoteContent: FC<Props> = ({ children, className }) => {
   const showDevNotes = useDevNotesState();
   const [isExpanded, setIsExpanded] = useState(false);
 

@@ -38,7 +38,7 @@ export default function SlideThirteen() {
             type="range"
             min="50"
             max="500"
-            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-none slider"
+            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-hidden slider"
             value={containerWidth}
             onChange={(event) =>
               setContainerWidth(parseInt(event.target.value))
@@ -51,7 +51,7 @@ export default function SlideThirteen() {
             type="range"
             min="50"
             max="500"
-            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-none slider"
+            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-hidden slider"
             value={containerHeight}
             onChange={(event) =>
               setContainerHeight(parseInt(event.target.value))
@@ -64,7 +64,7 @@ export default function SlideThirteen() {
             type="range"
             min="1"
             max="99"
-            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-none slider"
+            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-hidden slider"
             value={logoWidthPercentage}
             onChange={(event) =>
               setLogoWidthPercentage(parseInt(event.target.value))
@@ -76,7 +76,7 @@ export default function SlideThirteen() {
             type="range"
             min="1"
             max="200"
-            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-none slider"
+            className="float-right h-1 mt-1.5 rounded-full appearance-none w-44 focus:outline-hidden slider"
             value={speed}
             onChange={(event) => setSpeed(parseInt(event.target.value))}
           />

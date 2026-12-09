@@ -28,7 +28,7 @@ const BlogPostCard: FC<BlogPostCardProps> = ({
   tags = [],
 }) => {
   return (
-    <li className="[&>*]:whitespace-normal rounded-xl snap-center shadow-xl shadow-primary-container/40 first:ml-12 last:mr-12 lg:first:ml-0 lg:last:mr-0 mx-1.5 sm:mx-6 bg-surface/40 w-[424px] max-w-[calc(100vw-42px)] flex-shrink-0">
+    <li className="[&>*]:whitespace-normal rounded-xl snap-center shadow-xl shadow-primary-container/40 first:ml-12 last:mr-12 lg:first:ml-0 lg:last:mr-0 mx-1.5 sm:mx-6 bg-surface/40 w-[424px] max-w-[calc(100vw-42px)] shrink-0">
       <div className="flex flex-col min-h-[216px] px-4 py-2">
         <div className="flex-1 w-full">
           <div className="float-left h-32 pr-4 mx-auto w-36">

@@ -35,7 +35,7 @@ const ColorAnimation = ({
             />
             <div
               className={classNames(
-                "absolute top-[5%] w-1 origin-bottom left-[calc(50%-2px)] h-[45%] bg-surface rounded shadow",
+                "absolute top-[5%] w-1 origin-bottom left-[calc(50%-2px)] h-[45%] bg-surface rounded-sm shadow-sm",
                 styles.colorNeedle
               )}
             />

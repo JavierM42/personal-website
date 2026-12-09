@@ -1,0 +1,245 @@
+@import "tailwindcss" source(none);
+
+/* Only the new site: no-ai/ and pages/ have their own Tailwind CSS 3 build */
+@source "../app";
+@source "../components";
+
+/*
+ * Colors: the material color utilities from the original site (bg-surface,
+ * text-primary, ring-surface...) are not defined here yet, so they render
+ * without color. The rules below that used them are marked with "colors:".
+ */
+
+/* v3 config: darkMode: "selector" */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Keep v3 behavior: hover styles also apply on touch devices */
+@custom-variant hover (&:hover);
+
+@theme {
+  --shadow-lg: 0 0px 15px -1px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 0px 25px -3px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+@utility bg-gradient-radial {
+  background-image: radial-gradient(var(--tw-gradient-stops));
+}
+
+@utility scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility font-pt-sans {
+  font-family: "PT Sans", sans-serif;
+}
+
+@layer base {
+  /* Tailwind CSS v3 defaults that changed in v4 */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Site base styles */
+  em {
+    font-style: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button {
+    font-family: "Nunito", sans-serif;
+    font-weight: 700;
+  }
+
+  html {
+    @apply w-screen overflow-x-clip scroll-smooth motion-reduce:scroll-auto;
+  }
+
+  body {
+    font-family: "PT Sans", sans-serif;
+    /* colors: was bg-background */
+    @apply w-screen overflow-x-clip;
+  }
+
+  h2 {
+    /* colors: was text-on-primary-container */
+    @apply text-xl tracking-widest uppercase;
+  }
+
+  a {
+    /* colors: was text-primary */
+    @apply hover:underline;
+  }
+
+  * {
+    @apply transition-colors;
+  }
+
+  p {
+    @apply mb-4;
+  }
+
+  aside {
+    @apply italic;
+  }
+
+  code {
+    /* colors: was bg-on-surface/10 */
+    @apply rounded-sm;
+  }
+}
+
+/*
+ * Component classes stay outside any layer: in v3 they came after the
+ * utilities and won over them, and unlayered CSS keeps that.
+ */
+
+.color-slider::-webkit-slider-thumb {
+  /* colors: was ring-surface */
+  @apply w-5 h-5 rounded-md appearance-none cursor-pointer ring-3;
+  background: hsl(var(--hue) 100% 50%);
+}
+
+.color-slider::-moz-range-thumb {
+  /* colors: was ring-surface */
+  @apply w-5 h-5 rounded-md appearance-none cursor-pointer ring-3;
+  background: hsl(var(--hue) 100 50%);
+}
+
+.slider::-webkit-slider-thumb {
+  /* colors: was bg-on-surface ring-surface */
+  @apply w-2 h-2 rounded-md appearance-none cursor-pointer ring-2;
+}
+
+.slider::-moz-range-thumb {
+  /* colors: was bg-on-surface ring-surface */
+  @apply w-2 h-2 rounded-md appearance-none cursor-pointer ring-2;
+}
+
+/* gradient border */
+.gradient-border {
+  position: relative;
+  border-radius: var(--border-radius);
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: var(--border-radius);
+  padding: var(--border-width);
+  background-image: var(--border-gradient);
+  mask: linear-gradient(#fff 0 0) content-box subtract,
+    linear-gradient(#fff 0 0);
+}
+/* end gradient border */
+
+/* animated gradient bg */
+:root {
+  --gradient-animation-duration: 10s;
+}
+
+@keyframes gradient-background-animation {
+  from {
+    transform: translateX(0) translateY(0);
+  }
+  to {
+    transform: translateX(-33%) translateY(-33%);
+  }
+}
+
+.bg-animated-gradient::after {
+  content: "";
+  width: 150%;
+  height: 150%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-image: linear-gradient(
+    to bottom right,
+    var(--tw-gradient-from) 25%,
+    var(--tw-gradient-via) 50%,
+    var(--tw-gradient-to) 75%
+  );
+  animation: gradient-background-animation var(--gradient-animation-duration)
+    ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-animated-gradient::after {
+    animation: none;
+  }
+}
+/* end animated gradient bg */
+
+/* animated gradient button */
+@keyframes animate-gradient-button {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33%);
+  }
+}
+
+.gradient-button {
+  @apply relative z-10 bg-transparent overflow-clip;
+}
+
+.gradient-button::after {
+  content: "";
+  @apply absolute inset-y-0 left-0;
+  z-index: -1;
+  width: 450%;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--tw-gradient-from) 0%,
+    var(--tw-gradient-via) 33.33%,
+    var(--tw-gradient-to) 66.67%,
+    var(--tw-gradient-from) 100%
+  );
+  background-size: 33.33% 100%;
+  animation: animate-gradient-button 6s linear infinite,
+    animate-gradient-button linear infinite 1s reverse paused;
+  animation-composition: add;
+}
+.gradient-button:hover::after {
+  animation-play-state: running;
+}
+/* end animated gradient button */
+
+.firefox-only {
+  display: none;
+}
+
+@-moz-document url-prefix() {
+  .firefox-only {
+    display: unset;
+  }
+}
+
+/* hljs syntax highlighting. colors: was text-purple-dark, text-primary-container-light and text-outline */

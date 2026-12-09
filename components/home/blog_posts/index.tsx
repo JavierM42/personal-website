@@ -26,7 +26,7 @@ export const BlogPosts = () => {
               <li key={tag} className="contents">
                 <button
                   className={classNames(
-                    "px-2 text-sm border rounded-full h-fit font-normal font-pt-sans transition-all shadow-sm",
+                    "px-2 text-sm border rounded-full h-fit font-normal font-pt-sans transition-all shadow-xs",
                     className,
                     filter && filter !== tag && "opacity-40 hover:opacity-100",
                     filter === tag

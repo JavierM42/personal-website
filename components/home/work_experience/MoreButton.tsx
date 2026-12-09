@@ -26,7 +26,7 @@ export default function MoreButton() {
           <>
             <motion.div
               onClick={() => setShowMore(false)}
-              className="fixed inset-0 z-40 bg-on-surface/20 dark:bg-transparent backdrop-blur-sm"
+              className="fixed inset-0 z-40 bg-on-surface/20 dark:bg-transparent backdrop-blur-xs"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
