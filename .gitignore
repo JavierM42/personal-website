@@ -36,3 +36,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# no-ai CSS build (see no-ai/css)
+/no-ai/css/node_modules

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "tsc": "tsc"
+    "tsc": "tsc",
+    "build:no-ai-css": "npm --prefix no-ai/css install && npm --prefix no-ai/css run build"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
