@@ -11,7 +11,7 @@ import { DevNote } from "../components/home/dev_notes/DevNote";
 import { DevNotesSection } from "../components/home/dev_notes/DevNotesSection";
 import { ExperienceHero } from "../components/home/hero/ExperienceHero";
 import RubikCube from "../components/home/hero/RubikCube";
-import OpenSourceCards from "../components/home/open_source/OpenSourceCards";
+import { OpenSource } from "../components/home/open_source/OpenSource";
 import { WorkExperience } from "../components/home/work/WorkExperience";
 
 export default function Home() {
@@ -57,13 +57,10 @@ export default function Home() {
                 <RubikCube />
               </div>
             </div>
-            <div>
-              <SectionHeader id="open-source" heading="Open Source" count={7} />
-              <OpenSourceCards />
-            </div>
+            <OpenSource />
             <BlogPosts />
             <div>
-              <SectionHeader id="dev-notes" heading="Dev notes" count={14} />
+              <SectionHeader id="dev-notes" heading="Dev notes" count={11} />
               <DevNotesSection />
             </div>
             <div>
