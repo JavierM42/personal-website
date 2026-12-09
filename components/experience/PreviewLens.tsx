@@ -6,6 +6,13 @@ import {
 import { FC, RefObject, useLayoutEffect, useRef } from "react";
 import { ColorScheme } from "../useColorScheme";
 
+/** What the blob shows */
+export type LensContent =
+  /** This page in another color scheme */
+  | { kind: "copy"; colorScheme: ColorScheme }
+  /** Another page, e.g. the other site */
+  | { kind: "page"; url: string };
+
 type Props = {
   /** The toggle's center, in viewport coordinates: where the blob starts */
   x: number;
@@ -17,8 +24,10 @@ type Props = {
   centerRef: RefObject<{ x: number; y: number }>;
   /** The blob's size, animated by the caller so a click can read it */
   radius: MotionValue<number>;
-  /** Shown inside the blob */
-  colorScheme: ColorScheme;
+  /** Shown inside the blob; read once, when it opens */
+  content: LensContent;
+  /** When the content can be shown: at once for a copy, on load for a page */
+  onReady: () => void;
   /** False while shrinking back into the toggle */
   isOpen: boolean;
   /** When it's back inside the toggle, or the page scrolled under it */
@@ -28,32 +37,35 @@ type Props = {
 };
 
 /**
- * A blob that shows the page in another color scheme, as a preview.
- *
- * It's a copy of the page (a DOM snapshot, not a second React render) in a
- * fixed layer next to <body>, outside body.dark, so the copy can take the
- * other scheme's real styles. A wobbling clip-path cuts it to a blob.
+ * A blob that previews what a toggle leads to, in a fixed layer next to
+ * <body>, cut to a wobbling blob with a mask. It shows either
+ * - a copy of this page (a DOM snapshot, not a second React render),
+ *   outside body.dark, so the copy can take the other scheme's real styles
+ * - another page, in an iframe
  */
-export const ColorSchemeLens: FC<Props> = ({
+export const PreviewLens: FC<Props> = ({
   x,
   y,
   pointerX,
   pointerY,
   centerRef,
   radius,
-  colorScheme,
+  content,
+  onReady,
   isOpen,
   onClosed,
   closedRadius,
 }) => {
   const layerRef = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
+
+  const onClosedRef = useRef(onClosed);
+  onClosedRef.current = onClosed;
 
   useLayoutEffect(() => {
     const layer = document.createElement("div");
-    layer.className = document.body.className;
-    layer.classList.add("color-scheme-lens");
-    layer.classList.toggle("dark", colorScheme === "dark");
     layer.inert = true;
     layer.setAttribute("aria-hidden", "true");
     Object.assign(layer.style, {
@@ -74,25 +86,27 @@ export const ColorSchemeLens: FC<Props> = ({
         : { clipPath: "circle(0)" }),
     });
 
-    // Offset by a margin, not a transform: a transform would move the copy's
-    // fixed elements (the nav, the dock) away from where the real ones are
-    const page = document.createElement("div");
-    page.style.marginTop = `${-window.scrollY}px`;
-    for (const child of Array.from(document.body.children)) {
-      if (child instanceof HTMLScriptElement) continue;
-      page.append(child.cloneNode(true));
+    if (content.kind === "copy") {
+      layer.className = document.body.className;
+      layer.classList.add("color-scheme-lens");
+      layer.classList.toggle("dark", content.colorScheme === "dark");
+      layer.append(pageCopy());
+      onReadyRef.current();
+    } else {
+      const frame = document.createElement("iframe");
+      frame.src = content.url;
+      frame.tabIndex = -1;
+      Object.assign(frame.style, {
+        width: "100%",
+        height: "100%",
+        border: "0",
+        colorScheme: "normal",
+      });
+      frame.addEventListener("load", () => onReadyRef.current(), {
+        once: true,
+      });
+      layer.append(frame);
     }
-    // The real toggle shows above the blob, so the copy's would only peek out
-    for (const element of Array.from(
-      page.querySelectorAll<HTMLElement>("[data-color-scheme-preview]"),
-    )) {
-      element.style.visibility = "hidden";
-    }
-    // ids stay unique on the page; the copy is only looked at
-    for (const element of Array.from(page.querySelectorAll("[id]"))) {
-      if (!(element instanceof SVGElement)) element.removeAttribute("id");
-    }
-    layer.append(page);
 
     // A sibling of <body>, so body.dark doesn't reach it
     document.documentElement.append(layer);
@@ -105,12 +119,9 @@ export const ColorSchemeLens: FC<Props> = ({
       layer.remove();
       layerRef.current = null;
     };
-    // A new copy per preview: the page doesn't change while it's open
+    // A new layer per preview: the page doesn't change while it's open
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const onClosedRef = useRef(onClosed);
-  onClosedRef.current = onClosed;
 
   const center = useRef<{ x: number; y: number } | null>(null);
   const lastTime = useRef(0);
@@ -156,6 +167,31 @@ export const ColorSchemeLens: FC<Props> = ({
   });
 
   return null;
+};
+
+/**
+ * A copy of the page as it is now. Offset by a margin, not a transform: a
+ * transform would move the copy's fixed elements (the nav, the dock) away
+ * from where the real ones are.
+ */
+const pageCopy = () => {
+  const page = document.createElement("div");
+  page.style.marginTop = `${-window.scrollY}px`;
+  for (const child of Array.from(document.body.children)) {
+    if (child instanceof HTMLScriptElement) continue;
+    page.append(child.cloneNode(true));
+  }
+  // The real toggle shows above the blob, so the copy's would only peek out
+  for (const element of Array.from(
+    page.querySelectorAll<HTMLElement>("[data-previewing]"),
+  )) {
+    element.style.visibility = "hidden";
+  }
+  // ids stay unique on the page; the copy is only looked at
+  for (const element of Array.from(page.querySelectorAll("[id]"))) {
+    if (!(element instanceof SVGElement)) element.removeAttribute("id");
+  }
+  return page;
 };
 
 const POINTS = 6;

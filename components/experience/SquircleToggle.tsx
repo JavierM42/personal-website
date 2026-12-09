@@ -11,10 +11,9 @@ export type SquircleToggleProps = {
   /** Centered inside the squircle, sized to fit */
   icon?: ReactNode;
   isOn: boolean;
-  /**
-   * While a color scheme preview grows behind it: the squircle takes that
-   * scheme, and the toggle sits above the preview
-   */
+  /** While a preview grows behind it (usePreviewLens): it sits above it */
+  isPreviewing?: boolean;
+  /** While previewing a color scheme: the squircle already takes it */
   previewColorScheme?: ColorScheme;
   /** Leave out for a toggle that does nothing yet */
   onToggle?: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -31,6 +30,7 @@ export type SquircleToggleProps = {
 export const SquircleToggle: FC<SquircleToggleProps> = ({
   label,
   hoverLabel,
+  isPreviewing = false,
   previewColorScheme,
   icon,
   isOn,
@@ -60,7 +60,7 @@ export const SquircleToggle: FC<SquircleToggleProps> = ({
       aria-label={isSmall ? label : undefined}
       aria-hidden={isPlaceholder || undefined}
       // The preview's copy of the page hides this toggle: the real one is on top
-      data-color-scheme-preview={previewColorScheme}
+      data-previewing={isPreviewing || undefined}
       tabIndex={isPlaceholder ? -1 : undefined}
       onClick={onToggle}
       className={classNames(
@@ -68,7 +68,7 @@ export const SquircleToggle: FC<SquircleToggleProps> = ({
         isDisabled && "cursor-default",
         isPlaceholder && "invisible",
         // Above the preview, see ColorSchemeLens
-        previewColorScheme && "relative z-[21]",
+        isPreviewing && "relative z-[21]",
       )}
     >
       <motion.span
@@ -102,7 +102,7 @@ export const SquircleToggle: FC<SquircleToggleProps> = ({
         <span
           className={classNames(
             "grid text-sm *:[grid-area:1/1]",
-            previewColorScheme
+            isPreviewing
               ? "text-neutral-500"
               : "text-neutral-600 dark:text-neutral-400",
           )}
@@ -120,7 +120,7 @@ export const SquircleToggle: FC<SquircleToggleProps> = ({
               aria-hidden
               className={classNames(
                 "opacity-0 transition-opacity group-hover:opacity-100",
-                !previewColorScheme && "text-neutral-900 dark:text-neutral-100",
+                !isPreviewing && "text-neutral-900 dark:text-neutral-100",
               )}
             >
               {hoverLabel}

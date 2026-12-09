@@ -27,7 +27,10 @@ function MyApp({ Component, pageProps }: AppProps) {
         ></meta>
       </Head>
       <Component {...pageProps} />
-      <Analytics />
+      {/* Not when loaded as a preview in the AI site's iframe */}
+      <Analytics
+        beforeSend={(event) => (window.self === window.top ? event : null)}
+      />
     </>
   );
 }

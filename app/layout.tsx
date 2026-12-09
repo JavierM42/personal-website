@@ -1,7 +1,8 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ReactNode } from "react";
+import { crossSiteRevealHead } from "../components/experience/crossSiteReveal";
+import { SiteAnalytics } from "../components/SiteAnalytics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,9 +27,17 @@ const geistMono = Geist_Mono({
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <head>
+        <style
+          dangerouslySetInnerHTML={{ __html: crossSiteRevealHead.style }}
+        />
+        <script
+          dangerouslySetInnerHTML={{ __html: crossSiteRevealHead.script }}
+        />
+      </head>
       <body>
         {children}
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );
