@@ -2,6 +2,7 @@ import { useReducedMotion } from "framer-motion";
 import { FC, useRef } from "react";
 import { ExperienceToggles } from "../../experience/ExperienceToggles";
 import { NAV_HEIGHT } from "../../nav/NavSlot";
+import { IdentityCard } from "./IdentityCard";
 import { StartButton } from "./StartButton";
 
 export const ExperienceHero: FC = () => {
@@ -23,6 +24,7 @@ export const ExperienceHero: FC = () => {
       ref={sectionRef}
       className="flex flex-col items-center justify-center min-h-[calc(100svh-4rem)] py-16 text-center"
     >
+      <IdentityCard />
       <h1 className="text-5xl font-bold tracking-tight sm:text-7xl text-balance">
         Welcome to my portfolio
       </h1>

@@ -48,6 +48,20 @@
   }
 }
 
+/*
+ * Squircle corners of a fixed size, for boxes that aren't square, where a
+ * full 50% squircle would stretch. A squircle corner looks tighter than a
+ * round one of the same radius, so it gets twice the radius.
+ */
+@utility squircle-corners {
+  border-radius: 1.5rem;
+
+  @supports (corner-shape: squircle) {
+    border-radius: 3rem;
+    corner-shape: squircle;
+  }
+}
+
 @utility font-pt-sans {
   font-family: "PT Sans", sans-serif;
 }
