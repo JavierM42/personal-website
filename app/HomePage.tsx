@@ -12,7 +12,7 @@ import { DevNotesSection } from "../components/home/dev_notes/DevNotesSection";
 import { ExperienceHero } from "../components/home/hero/ExperienceHero";
 import RubikCube from "../components/home/hero/RubikCube";
 import OpenSourceCards from "../components/home/open_source/OpenSourceCards";
-import WorkExperienceCards from "../components/home/work_experience/WorkExperienceCards";
+import { WorkExperience } from "../components/home/work/WorkExperience";
 
 export default function Home() {
   return (
@@ -41,30 +41,21 @@ export default function Home() {
         {/* One tall snap area: scrolling off the hero always lands here, right under the nav */}
         <div className="snap-start scroll-mt-14">
           <About />
-          <div className="relative">
-            <DevNote className="absolute w-60 top-20 left-0 rotate-[-3deg]">
-              The favicon tracks the cube state (<i>with declarative syntax!</i>
-              ).
-              <br />
-              As the state changes, a <code>{"next/head"}</code> block receives
-              it as a prop and updates SVG markup inside a{" "}
-              <code>{"<link rel=“icon”>"}</code> element.
-            </DevNote>
-            <div className="max-w-full mx-auto mt-48 mb-12 w-[440px] aspect-square">
-              <RubikCube />
-            </div>
-          </div>
-
-          <main className="max-w-full mt-48 space-y-48 overflow-x-visible">
+          <main className="max-w-full mt-32 space-y-48 overflow-x-visible">
+            <WorkExperience />
             <div className="relative">
-              <SectionHeader id="work-experience" heading="Work" />
-              <DevNote className="absolute w-56 -top-12 left-32 rotate-[-3deg]">
-                When a card is clicked, the <code>grid-template-columns</code>{" "}
-                and <code>grid-template-rows</code> properties of the grid
-                change. Support for animation of these properties was recently
-                added by modern browsers.
+              <DevNote className="absolute w-60 top-20 left-0 rotate-[-3deg]">
+                The favicon tracks the cube state (
+                <i>with declarative syntax!</i>
+                ).
+                <br />
+                As the state changes, a <code>{"next/head"}</code> block
+                receives it as a prop and updates SVG markup inside a{" "}
+                <code>{"<link rel=“icon”>"}</code> element.
               </DevNote>
-              <WorkExperienceCards />
+              <div className="max-w-full mx-auto w-[440px] aspect-square">
+                <RubikCube />
+              </div>
             </div>
             <div>
               <SectionHeader id="open-source" heading="Open Source" count={7} />
@@ -72,7 +63,7 @@ export default function Home() {
             </div>
             <BlogPosts />
             <div>
-              <SectionHeader id="dev-notes" heading="Dev notes" count={18} />
+              <SectionHeader id="dev-notes" heading="Dev notes" count={14} />
               <DevNotesSection />
             </div>
             <div>
