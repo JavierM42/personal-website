@@ -5,10 +5,7 @@ import LinkedInLogo from "../assets/linkedin.svg";
 import ExternalLink from "../components/ExternalLink";
 import Layout from "../components/Layout";
 import { About } from "../components/home/About";
-import { SectionHeader } from "../components/home/SectionHeader";
 import { BlogPosts } from "../components/home/blog_posts";
-import { DevNote } from "../components/home/dev_notes/DevNote";
-import { DevNotesSection } from "../components/home/dev_notes/DevNotesSection";
 import { ExperienceHero } from "../components/home/hero/ExperienceHero";
 import { OpenSource } from "../components/home/open_source/OpenSource";
 import { WorkExperience } from "../components/home/work/WorkExperience";
@@ -22,13 +19,6 @@ export default function Home() {
           <a href="#work-experience">Work</a>
           <a href="#open-source">Open Source</a>
           <a href="#blog">Blog</a>
-          <div className="relative">
-            <a href="#dev-notes">Dev Notes</a>
-            <DevNote className="absolute w-48 top-6 -left-24 -rotate-[6deg]">
-              Anchor link targets use the <code>scroll-margin</code> CSS
-              property so the sticky nav doesn't get in the way.
-            </DevNote>
-          </div>
         </div>
       }
     >
@@ -44,10 +34,6 @@ export default function Home() {
             <WorkExperience />
             <OpenSource />
             <BlogPosts />
-            <div>
-              <SectionHeader id="dev-notes" heading="Dev notes" count={5} />
-              <DevNotesSection />
-            </div>
             <div>
               <p className="mt-10 text-center">
                 Drop me a line at{" "}

@@ -1,37 +1,10 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { useSearchParams } from "next/navigation";
-import { FC, ReactNode, Suspense } from "react";
-import Switch from "../Switch";
 import Link from "next/link";
+import { FC, ReactNode } from "react";
 
 type Props = {
   children?: ReactNode;
   /** Receives the element at the right end, see NavSlotContext */
   slotRef?: (element: HTMLElement | null) => void;
-};
-
-const DevNotesNavSwitch: FC = () => {
-  const notes = useSearchParams()?.get("notes");
-
-  return (
-    <AnimatePresence>
-      {notes && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <Link href={`?notes=${notes !== "true"}`} scroll={false}>
-            <Switch
-              tooltip="Hide dev notes"
-              tooltipPlacement="left"
-              isOn={notes === "true"}
-            />
-          </Link>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
 };
 
 export const NavBar: FC<Props> = ({ children, slotRef }) => {
@@ -45,9 +18,6 @@ export const NavBar: FC<Props> = ({ children, slotRef }) => {
         </Link>
         {children}
       </div>
-      <Suspense fallback={null}>
-        <DevNotesNavSwitch />
-      </Suspense>
       <div ref={slotRef} className="flex items-center" />
     </header>
   );
