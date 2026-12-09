@@ -21,12 +21,6 @@ export const SectionHeader: FC<Props> = ({
       <span>{heading}</span>
       {count && <span className="text-sm text-on-surface/40"> ({count})</span>}
       {rightContent}
-      <div
-        role="presentation"
-        className="absolute top-8 -left-6 lg:-left-20 text-[90px] lg:text-[180px] select-none -z-1 text-primary/10 whitespace-nowrap blur-xs pointer-events-none"
-      >
-        {heading}
-      </div>
     </h2>
   );
 };

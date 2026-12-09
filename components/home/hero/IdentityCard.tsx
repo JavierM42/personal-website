@@ -19,6 +19,13 @@ export const IdentityCard: FC = () => (
       <p className="m-0 mt-1 text-base sm:text-lg text-neutral-500 dark:text-neutral-400">
         Software Engineer
       </p>
+      <p className="inline-flex items-center gap-2 px-3 py-0.5 m-0 mt-3 text-sm font-medium rounded-full bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+        <span className="relative flex w-2 h-2" aria-hidden>
+          <span className="absolute inset-0 rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
+          <span className="relative w-2 h-2 rounded-full bg-emerald-500" />
+        </span>
+        Open to work
+      </p>
     </div>
   </div>
 );

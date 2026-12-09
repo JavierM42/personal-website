@@ -1,35 +1,32 @@
 import { usePathname, useRouter } from "next/navigation";
-import { FC, useRef, useState } from "react";
+import { FC, useState } from "react";
 import { createPortal } from "react-dom";
 import { ClaudeCodeLogo } from "../ClaudeCodeLogo";
 import { ColorSchemeIcon } from "../ColorSchemeIcon";
-import { NAV_HEIGHT, useNavSlot } from "../nav/NavSlot";
+import { useNavSlot } from "../nav/NavSlot";
 import { useColorScheme } from "../useColorScheme";
-import { useScrolledPast } from "../useScrolledPast";
 import WithTooltip from "../WithTooltip";
 import { SquircleToggle, SquircleToggleProps } from "./SquircleToggle";
 
-/** Move to the nav bar this far before the toggles reach it, while still fully visible */
-const MOVE_AHEAD = 16;
 
 type Props = {
-  /**
-   * Show the toggles in the nav bar only. For pages without the hero.
-   * Otherwise they show in place, and move to the nav bar once scrolled past.
-   */
+  /** Show the toggles in the nav bar only. For pages without the hero. */
   alwaysInNav?: boolean;
+  /** Otherwise they show in place, and move to the nav bar while this is true */
+  isInNav?: boolean;
 };
 
-export const ExperienceToggles: FC<Props> = ({ alwaysInNav = false }) => {
+export const ExperienceToggles: FC<Props> = ({
+  alwaysInNav = false,
+  isInNav: isMovedToNav = false,
+}) => {
   const router = useRouter();
   const pathname = usePathname();
   const [isBeforeAi, setIsBeforeAi] = useState(false);
   const { colorScheme, toggleColorScheme } = useColorScheme();
 
   const navSlot = useNavSlot();
-  const rowRef = useRef<HTMLDivElement>(null);
-  const isScrolledPast = useScrolledPast(rowRef, NAV_HEIGHT + MOVE_AHEAD);
-  const isInNav = alwaysInNav || isScrolledPast;
+  const isInNav = alwaysInNav || isMovedToNav;
 
   const toggles: (Pick<
     SquircleToggleProps,
@@ -67,7 +64,6 @@ export const ExperienceToggles: FC<Props> = ({ alwaysInNav = false }) => {
     <>
       {!alwaysInNav && (
         <div
-          ref={rowRef}
           className="flex flex-wrap justify-center gap-6 mt-14 sm:gap-10"
         >
           {toggles.map(({ id, ...toggle }) => (

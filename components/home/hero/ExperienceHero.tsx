@@ -2,12 +2,16 @@ import { useReducedMotion } from "framer-motion";
 import { FC, useRef } from "react";
 import { ExperienceToggles } from "../../experience/ExperienceToggles";
 import { NAV_HEIGHT } from "../../nav/NavSlot";
+import { ContactDock } from "./ContactDock";
 import { IdentityCard } from "./IdentityCard";
 import { StartButton } from "./StartButton";
+import { useIsPastHero } from "./useIsPastHero";
 
 export const ExperienceHero: FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  // Toggles and contact links move out of the hero together
+  const isPastHero = useIsPastHero(sectionRef);
 
   // Scroll so the content after the hero starts right under the nav bar
   const scrollToContent = () => {
@@ -22,7 +26,7 @@ export const ExperienceHero: FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="flex flex-col items-center justify-center min-h-[calc(100svh-4rem)] py-16 text-center"
+      className="flex flex-col items-center justify-center min-h-[calc(100svh-4rem)] py-16 text-center snap-start scroll-mt-16"
     >
       <IdentityCard />
       <h1 className="text-5xl font-bold tracking-tight sm:text-7xl text-balance">
@@ -31,8 +35,11 @@ export const ExperienceHero: FC = () => {
       <p className="mt-4 mb-0 text-lg sm:text-xl text-neutral-500 dark:text-neutral-400">
         Choose your experience
       </p>
-      <ExperienceToggles />
-      <StartButton onClick={scrollToContent} />
+      <ExperienceToggles isInNav={isPastHero} />
+      <div className="mt-16">
+        <StartButton onClick={scrollToContent} />
+      </div>
+      <ContactDock isDocked={isPastHero} />
     </section>
   );
 };
