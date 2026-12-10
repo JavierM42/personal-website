@@ -16,9 +16,7 @@ export const Section: FC<Props> = ({ id, heading, count, children }) => (
   <section
     id={id}
     aria-labelledby={`${id}-heading`}
-    // Glided to when a scroll ends near, see useSectionSnap
-    data-snap-section
-    className="py-20 sm:py-24 scroll-mt-14"
+    className="py-20 sm:py-24 snap-start scroll-mt-14"
   >
     <h2
       id={`${id}-heading`}

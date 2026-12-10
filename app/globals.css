@@ -128,6 +128,14 @@
     scroll-snap-type: y mandatory;
   }
 
+  /*
+   * Past the hero, the sections only catch a scroll that ends near their
+   * top (see components/home/hero/useContentSnap.ts)
+   */
+  html[data-snap="proximity"]:has([data-scroll-snap]) {
+    scroll-snap-type: y proximity;
+  }
+
   /* The color scheme preview is a copy of the page, outside <body> */
   body,
   .color-scheme-lens {
