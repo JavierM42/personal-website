@@ -31,10 +31,7 @@ export const ExperienceHero: FC = () => {
       className="flex flex-col items-center justify-center min-h-[calc(100svh-4rem)] py-16 text-center snap-start scroll-mt-16"
     >
       <IdentityCard />
-      <h1 className="text-5xl font-semibold tracking-tighter sm:text-7xl text-balance">
-        Welcome to my portfolio
-      </h1>
-      <p className="mt-4 mb-0 text-lg sm:text-xl text-neutral-500 dark:text-neutral-400">
+      <p className="m-0 text-lg sm:text-xl text-neutral-500 dark:text-neutral-400">
         Choose your experience
       </p>
       <ExperienceToggles isInNav={isPastHero} />

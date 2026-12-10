@@ -573,6 +573,73 @@ body.theme-blueprint,
   text-transform: uppercase;
 }
 
+/*
+ * The rest of the name card's title, revealed on hover: an "&" after
+ * "Software Engineer", then a line wiped in under it (see
+ * components/home/hero/IdentityCard.tsx). Without hover, it just shows.
+ */
+@media (hover: hover) {
+  .identity-aside {
+    display: inline-block;
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    transition:
+      clip-path 0.25s ease-in,
+      opacity 0.2s;
+  }
+
+  .group:is(:hover, :focus-within, .identity-pinned) .identity-aside {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transition:
+      clip-path 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.15s;
+  }
+
+  /* The line after the "&" */
+  .group:is(:hover, :focus-within, .identity-pinned)
+    .identity-aside:last-child {
+    transition-delay: 0.1s;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .identity-aside,
+  .group:is(:hover, :focus-within, .identity-pinned) .identity-aside {
+    transition: none;
+  }
+}
+
+/* Its titles share one cell; each new one wipes in over the last */
+.identity-aside-line {
+  display: inline-grid;
+}
+
+.identity-aside-current {
+  animation: identity-wipe 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes identity-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity-aside-current {
+    animation: none;
+  }
+}
+
+/* The name is the page's heading, but sized as the card's, whatever the theme */
+:is(.theme-blueprint, .theme-space) .identity-name {
+  font-size: revert-layer;
+  letter-spacing: revert-layer;
+}
+
 /* The drawing's title block, see components/TitleBlock.tsx */
 .title-block {
   display: none;

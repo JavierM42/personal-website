@@ -138,7 +138,7 @@ export const ExperienceToggles: FC<Props> = ({
   return (
     <>
       {!alwaysInNav && (
-        <div className="flex flex-wrap justify-center gap-6 mt-14 sm:gap-10">
+        <div className="flex flex-wrap justify-center gap-6 mt-6 sm:gap-10">
           {toggles.map(({ id, tooltip: _tooltip, ...toggle }) => (
             <SquircleToggle
               key={id}

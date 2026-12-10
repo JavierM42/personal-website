@@ -2,7 +2,8 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { RevealOrigin, revealSwitch } from "./revealSwitch";
 
 /** The site's looks, in the order the theme picker lists them */
-export const themes = ["minimal", "blueprint", "space"] as const;
+// Space, the showiest, in the middle where it's easiest to reach
+export const themes = ["minimal", "space", "blueprint"] as const;
 export type Theme = (typeof themes)[number];
 
 export const themeNames: Record<Theme, string> = {
