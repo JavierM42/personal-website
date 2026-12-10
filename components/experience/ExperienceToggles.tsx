@@ -143,7 +143,8 @@ export const ExperienceToggles: FC<Props> = ({
             <SquircleToggle
               key={id}
               {...toggle}
-              dockOrder={toggles.length - index}
+              // Back down into the hero, the other way round from going up
+              dockOrder={index}
               size="large"
               // While in the nav bar, keep the space so the page doesn't jump
               layoutId={isInNav ? undefined : id}
@@ -151,7 +152,7 @@ export const ExperienceToggles: FC<Props> = ({
             />
           ))}
           <ThemePicker
-            dockOrder={0}
+            dockOrder={toggles.length}
             size="large"
             layoutId={isInNav ? undefined : "theme"}
             isPlaceholder={isInNav}
