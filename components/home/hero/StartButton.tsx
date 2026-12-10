@@ -32,10 +32,11 @@ export const StartButton: FC<Props> = ({ onClick }) => {
   }, [arrow, shouldReduceMotion]);
 
   return (
+    // start-button: the space theme makes it a launch button (app/globals.css)
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2 h-12 pl-7 pr-6 text-lg rounded-full bg-neutral-900 text-neutral-50 hover:bg-neutral-700 active:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
+      className="start-button inline-flex items-center gap-2 h-12 pl-7 pr-6 text-lg rounded-full bg-neutral-900 text-neutral-50 hover:bg-neutral-700 active:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:active:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
     >
       Start
       <motion.svg

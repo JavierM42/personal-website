@@ -578,9 +578,28 @@ body.theme-blueprint,
   display: none;
 }
 
-@media (min-width: 80rem) {
+/* Narrower, only its scale */
+@media (min-width: 40rem) {
   .theme-blueprint .title-block {
     display: grid;
+  }
+
+  .title-block-full {
+    display: none;
+  }
+}
+
+@media (min-width: 80rem) {
+  .title-block {
+    width: 12rem;
+  }
+
+  .title-block-full {
+    display: block;
+  }
+
+  .title-block-scale {
+    border-right-width: 1px;
   }
 }
 
@@ -668,6 +687,30 @@ body.theme-blueprint,
   );
   --space-shadow: 0 24px 40px -28px rgb(36 9 44 / 0.55);
   --space-glare: rgb(255 255 255 / 0.5);
+  --space-glass: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.66),
+    rgb(255 244 248 / 0.46)
+  );
+  --space-glass-filter: blur(18px) saturate(1.7) brightness(1.06);
+  --space-rim: rgb(255 255 255 / 0.85);
+  --space-rim-faint: rgb(255 255 255 / 0.3);
+  --space-star: rgb(255 255 255);
+  --space-star-glow: rgb(255 240 230 / 0.45);
+  --space-stars-around: 0.6;
+  --space-glass-thin: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.4),
+    rgb(255 244 248 / 0.24)
+  );
+  --space-option-hover: rgb(255 255 255 / 0.35);
+  --space-option-chosen: rgb(255 255 255 / 0.6);
+  --space-glass-hover: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.82),
+    rgb(255 244 248 / 0.62)
+  );
+  --space-aura: rgb(255 214 236 / 0.35);
   --space-title: linear-gradient(100deg, #3d1a5c, #7b2a5e 55%, #a3401f);
 }
 
@@ -723,6 +766,30 @@ body.theme-blueprint,
   );
   --space-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.85);
   --space-glare: rgb(255 220 200 / 0.14);
+  --space-glass: linear-gradient(
+    160deg,
+    rgb(46 26 70 / 0.5),
+    rgb(14 6 26 / 0.62)
+  );
+  --space-glass-filter: blur(18px) saturate(1.5);
+  --space-rim: rgb(255 220 235 / 0.32);
+  --space-rim-faint: rgb(180 150 255 / 0.14);
+  --space-star: rgb(255 255 255);
+  --space-star-glow: rgb(200 210 255 / 0.4);
+  --space-stars-around: 0.7;
+  --space-glass-thin: linear-gradient(
+    160deg,
+    rgb(46 26 70 / 0.38),
+    rgb(14 6 26 / 0.5)
+  );
+  --space-option-hover: rgb(255 255 255 / 0.1);
+  --space-option-chosen: rgb(255 255 255 / 0.2);
+  --space-glass-hover: linear-gradient(
+    160deg,
+    rgb(70 42 100 / 0.6),
+    rgb(30 14 46 / 0.7)
+  );
+  --space-aura: rgb(150 110 255 / 0.22);
   --space-title: linear-gradient(100deg, #ffc48a, #ff8fb8 50%, #c9b8ff);
 }
 
@@ -880,18 +947,83 @@ body.theme-space,
 
 .theme-space :is(.text-panel, .squircle-corners) {
   position: relative;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 1.25rem;
-  background:
-    linear-gradient(var(--space-panel), var(--space-panel)) padding-box,
-    var(--space-edge) border-box;
-  box-shadow: var(--space-shadow);
-  transform: perspective(1100px) rotateX(calc(var(--rise) + var(--tilt-y)))
-    rotateY(var(--tilt-x)) translateY(var(--rise-y));
+  /* Liquid glass: the scene through it, blurred and brightened */
+  background: var(--space-glass);
+  -webkit-backdrop-filter: var(--space-glass-filter);
+  backdrop-filter: var(--space-glass-filter);
+  /*
+   * A bright rim where the light catches it and a faint one opposite,
+   * light gathered along the lower edge as thick glass does, and a faint
+   * aura of stardust where the stars gather round it
+   */
+  box-shadow:
+    inset 1px 1px 0 var(--space-rim),
+    inset -1px -1px 0 var(--space-rim-faint),
+    inset 0 -14px 28px -22px var(--space-rim),
+    0 0 56px -6px var(--space-aura),
+    var(--space-shadow);
+  /* At rest it leans back a little, and to one side */
+  transform: perspective(1200px)
+    rotateX(calc(var(--rest-x) + var(--rise) + var(--tilt-y)))
+    rotateY(calc(var(--rest-y) + var(--tilt-x))) translateY(var(--rise-y));
   transform-origin: 50% 100%;
   transition:
     --tilt-x 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
     --tilt-y 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.theme-space {
+  --rest-x: 2.5deg;
+  --rest-y: -1.5deg;
+}
+
+/* The name card, small and up top, leans further */
+.theme-space .squircle-corners {
+  --rest-x: 6deg;
+  --rest-y: -4deg;
+}
+
+/*
+ * Stars scattered round each panel, as if it hung in space: faint ones in
+ * a band around it, and a few brighter, glowing near its corners. Behind
+ * the panel, and kept off it.
+ */
+.theme-space :is(.text-panel, .squircle-corners)::before {
+  content: "";
+  position: absolute;
+  inset: -44px;
+  padding: 44px;
+  border-radius: calc(1.25rem + 44px);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at calc(100% - 30px) 22px,
+      var(--space-star) 0 1.6px,
+      var(--space-star-glow) 2.6px,
+      transparent 11px
+    ),
+    radial-gradient(
+      circle at 18px calc(100% - 40px),
+      var(--space-star) 0 1.3px,
+      var(--space-star-glow) 2.2px,
+      transparent 9px
+    ),
+    radial-gradient(
+      circle at 34% 10px,
+      var(--space-star) 0 1px,
+      var(--space-star-glow) 1.8px,
+      transparent 7px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='190'%3E%3Cg fill='white'%3E%3Ccircle cx='14' cy='20' r='0.8' opacity='0.8'/%3E%3Ccircle cx='96' cy='8' r='0.6' opacity='0.6'/%3E%3Ccircle cx='171' cy='44' r='1' opacity='0.85'/%3E%3Ccircle cx='52' cy='88' r='0.6' opacity='0.55'/%3E%3Ccircle cx='138' cy='121' r='0.8' opacity='0.75'/%3E%3Ccircle cx='22' cy='148' r='0.6' opacity='0.6'/%3E%3Ccircle cx='103' cy='170' r='1.1' opacity='0.8'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 200px 190px;
+  opacity: var(--space-stars-around);
+  /* The band round the panel only */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
 .theme-space :is(.text-panel, .squircle-corners)::after {
@@ -944,6 +1076,203 @@ body.theme-space,
 @media (min-width: 40rem) {
   .theme-space .text-panel {
     padding: 2rem;
+  }
+}
+
+/* The squircle buttons, of the same glass, but flat to you and starless */
+.theme-space :is(.squircle, .squircle-wide) {
+  border-color: transparent;
+  background: var(--space-glass);
+  -webkit-backdrop-filter: var(--space-glass-filter);
+  backdrop-filter: var(--space-glass-filter);
+  box-shadow:
+    inset 1px 1px 0 var(--space-rim),
+    inset -1px -1px 0 var(--space-rim-faint),
+    inset 0 -10px 20px -16px var(--space-rim),
+    var(--space-shadow);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.theme-space .group:hover :is(.squircle, .squircle-wide),
+.theme-space :is(.squircle, .squircle-wide):hover {
+  background: var(--space-glass-hover);
+}
+
+/* The contact links' footer row, on a pill of the same glass */
+.theme-space .contact-footer {
+  border-color: transparent;
+  background: var(--space-glass);
+  -webkit-backdrop-filter: var(--space-glass-filter);
+  backdrop-filter: var(--space-glass-filter);
+  box-shadow:
+    inset 1px 1px 0 var(--space-rim),
+    inset -1px -1px 0 var(--space-rim-faint),
+    var(--space-shadow);
+}
+
+.theme-space .contact-footer a {
+  color: var(--color-neutral-800);
+}
+
+.theme-space.dark .contact-footer a {
+  color: var(--color-neutral-100);
+}
+
+.theme-space .contact-footer a:hover {
+  background: var(--space-option-hover);
+}
+
+/*
+ * The theme picker's open menu is the one pane of glass: its options are
+ * clear in it, frosted a little on hover and more for the chosen one
+ */
+.theme-space .squircle-wide {
+  background: var(--space-glass-thin);
+}
+
+.theme-space .squircle-wide .squircle {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+.theme-space .squircle-wide .squircle:hover {
+  background: var(--space-option-hover);
+}
+
+.theme-space .squircle-wide .squircle[aria-checked="true"] {
+  background: var(--space-option-chosen);
+  box-shadow:
+    inset 1px 1px 0 var(--space-rim),
+    inset -1px -1px 0 var(--space-rim-faint);
+}
+
+/*
+ * The start button as a launch button: an engine of sunset colors idling
+ * with a glow that breathes, a spark of light running round its rim, and
+ * on hover it fires up, glowing hot, its arrow pointing the way down.
+ */
+@property --start-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.theme-space .start-button {
+  --start-fill: linear-gradient(100deg, #c9521f, #a8285e 48%, #4a23b8);
+  position: relative;
+  isolation: isolate;
+  padding-inline: 1.9rem 1.6rem;
+  border: 0;
+  background: var(--start-fill);
+  color: #fff;
+  font-family: var(--font-space);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgb(90 20 60 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -6px 14px -6px rgb(60 10 80 / 0.45),
+    0 10px 30px -8px rgb(233 84 140 / 0.7);
+  animation: start-idle 2.8s ease-in-out infinite;
+  transition:
+    translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.25s;
+}
+
+/* The spark running round the rim */
+.theme-space .start-button::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--start-spin),
+    transparent 0 70%,
+    rgb(255 255 255 / 0.9) 82%,
+    #ffd9a8 86%,
+    transparent 92%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: start-spin 3.2s linear infinite;
+}
+
+/* Its exhaust: a soft glow below, flaring up on hover */
+.theme-space .start-button::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -14px;
+  height: 22px;
+  z-index: -2;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 190 120 / 0.85),
+    rgb(233 84 140 / 0.45) 55%,
+    transparent
+  );
+  filter: blur(6px);
+  opacity: 0.55;
+  transition:
+    opacity 0.25s,
+    scale 0.25s;
+}
+
+.theme-space .start-button:hover {
+  translate: 0 -2px;
+  filter: brightness(1.08) saturate(1.1);
+  background: var(--start-fill);
+}
+
+.theme-space .start-button:hover::after {
+  opacity: 1;
+  scale: 1.25 1.6;
+}
+
+.theme-space .start-button:active {
+  translate: 0 0;
+  filter: brightness(0.96);
+}
+
+.theme-space.dark .start-button {
+  --start-fill: linear-gradient(100deg, #ff9b5e, #e9548c 48%, #7b4cff);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -6px 14px -6px rgb(40 0 60 / 0.5),
+    0 10px 36px -6px rgb(233 84 140 / 0.8),
+    0 0 60px -10px rgb(123 76 255 / 0.6);
+}
+
+@keyframes start-spin {
+  to {
+    --start-spin: 360deg;
+  }
+}
+
+@keyframes start-idle {
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      inset 0 -6px 14px -6px rgb(60 10 80 / 0.45),
+      0 12px 38px -6px rgb(233 84 140 / 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-space .start-button,
+  .theme-space .start-button::before {
+    animation: none;
   }
 }
 

@@ -57,7 +57,9 @@ type Props = {
 
 /**
  * Contact links, fixed to the screen: a quiet footer row on the hero, then
- * icons in the bottom-left corner once scrolled into the content.
+ * icons in the bottom-left corner once scrolled into the content. The row
+ * sits on a frosted pill, readable over whatever is behind it: on a short
+ * screen, the hero's own content.
  */
 export const ContactDock: FC<Props> = ({ isDocked }) => {
   const transition = useReducedMotion()
@@ -73,7 +75,7 @@ export const ContactDock: FC<Props> = ({ isDocked }) => {
         "fixed z-30 flex",
         isDocked
           ? "bottom-4 left-4 flex-col gap-2"
-          : "bottom-5 inset-x-0 w-fit mx-auto items-center gap-1",
+          : "contact-footer bottom-5 inset-x-0 w-fit mx-auto items-center gap-1 p-1 rounded-full border border-neutral-200 bg-white/85 backdrop-blur-md shadow-sm dark:border-neutral-800 dark:bg-neutral-900/85",
       )}
     >
       {links.map(({ id, label, href, icon, isExternal }) => {
@@ -88,7 +90,7 @@ export const ContactDock: FC<Props> = ({ isDocked }) => {
               "flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
               isDocked
                 ? "squircle w-10 h-10 border border-neutral-200 bg-white/80 backdrop-blur-sm text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/80 dark:text-neutral-300 dark:hover:bg-neutral-800"
-                : "h-10 px-3 rounded-full text-sm text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:text-neutral-100 dark:hover:bg-neutral-800/60",
+                : "h-9 px-3 rounded-full text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:text-neutral-100 dark:hover:bg-neutral-800/60",
             )}
           >
             <motion.span
