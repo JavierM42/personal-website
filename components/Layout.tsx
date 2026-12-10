@@ -1,6 +1,9 @@
 import { FC, ReactNode, useState } from "react";
 import { NavBar } from "./nav/NavBar";
 import { NavSlotContext } from "./nav/NavSlot";
+import { PenFilters } from "./PenFilters";
+import { SpaceScene } from "./SpaceScene";
+import { TitleBlock } from "./TitleBlock";
 
 type Props = {
   children: ReactNode;
@@ -12,10 +15,13 @@ const Layout: FC<Props> = ({ children, navbarContent }) => {
 
   return (
     <NavSlotContext.Provider value={navSlot}>
+      <SpaceScene />
       <header>
         <NavBar slotRef={setNavSlot}>{navbarContent}</NavBar>
       </header>
       {children}
+      <TitleBlock />
+      <PenFilters />
     </NavSlotContext.Provider>
   );
 };

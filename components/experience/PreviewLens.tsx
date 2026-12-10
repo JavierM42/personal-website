@@ -5,11 +5,12 @@ import {
 } from "framer-motion";
 import { FC, RefObject, useLayoutEffect, useRef } from "react";
 import { ColorScheme } from "../useColorScheme";
+import { Theme, themeClassName, themes } from "../useTheme";
 
 /** What the blob shows */
 export type LensContent =
-  /** This page in another color scheme */
-  | { kind: "copy"; colorScheme: ColorScheme }
+  /** This page in another color scheme or theme */
+  | { kind: "copy"; colorScheme: ColorScheme; theme: Theme }
   /** Another page, e.g. the other site */
   | { kind: "page"; url: string };
 
@@ -90,6 +91,12 @@ export const PreviewLens: FC<Props> = ({
       layer.className = document.body.className;
       layer.classList.add("color-scheme-lens");
       layer.classList.toggle("dark", content.colorScheme === "dark");
+      for (const theme of themes) {
+        const className = themeClassName(theme);
+        if (className) {
+          layer.classList.toggle(className, theme === content.theme);
+        }
+      }
       layer.append(pageCopy());
       onReadyRef.current();
     } else {
@@ -187,9 +194,32 @@ const pageCopy = () => {
   )) {
     element.style.visibility = "hidden";
   }
-  // ids stay unique on the page; the copy is only looked at
+  // ids stay unique on the page; the copy is only looked at. Its SVG
+  // gradients, clips and masks get names of their own, and its references to
+  // them follow: the originals may not be drawn (e.g. another theme's scene
+  // is display: none), and a gradient that isn't drawn doesn't paint.
+  const renamed = new Map<string, string>();
   for (const element of Array.from(page.querySelectorAll("[id]"))) {
-    if (!(element instanceof SVGElement)) element.removeAttribute("id");
+    if (element instanceof SVGElement) {
+      renamed.set(element.id, `copy-${element.id}`);
+      element.id = `copy-${element.id}`;
+    } else {
+      element.removeAttribute("id");
+    }
+  }
+  for (const element of Array.from(page.querySelectorAll("svg *"))) {
+    for (const { name, value } of Array.from(element.attributes)) {
+      if (!value.includes("#")) continue;
+      const updated = value.replace(
+        /url\(#([^)]+)\)|^#(.+)$/,
+        (match, urlId?: string, hrefId?: string) => {
+          const id = renamed.get(urlId ?? hrefId ?? "");
+          if (!id) return match;
+          return urlId ? `url(#${id})` : `#${id}`;
+        },
+      );
+      if (updated !== value) element.setAttribute(name, updated);
+    }
   }
   return page;
 };

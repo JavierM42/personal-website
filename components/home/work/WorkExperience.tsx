@@ -1,38 +1,15 @@
 import classNames from "classnames";
 import { FC, KeyboardEvent, useId, useRef, useState } from "react";
 import { Section } from "../Section";
-import { roles, skills } from "./roles";
+import { shortDates, spans } from "./dates";
+import { RocketJourney } from "./RocketJourney";
+import { roles } from "./roles";
 
 const Tag: FC<{ children: string }> = ({ children }) => (
   <li className="px-2.5 py-0.5 text-sm rounded-full bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
     {children}
   </li>
 );
-
-/** "September 2023 – June 2024" → "Sep 2023 – Jun 2024" */
-const shortDates = (dates: string) =>
-  dates.replace(/\b([A-Z][a-z]{2})[a-z]+/g, "$1");
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-/** "May 2019" → months since year 0 */
-const toMonth = (date: string) => {
-  const [month, year] = date.trim().split(" ");
-  return Number(year) * 12 + MONTHS.indexOf(month);
-};
 
 /** Timeline scale */
 const PX_PER_MONTH = 6;
@@ -53,14 +30,6 @@ const LANE_GAP = BAND_LINE_GAP;
 /** A consultancy's line sticks up past its roles by this much, for its heading */
 const BAND_HEADER = LABEL_HEIGHT;
 
-/**
- * Each role as a span of months, end exclusive: a role ending in May and one
- * starting in May touch without overlapping.
- */
-const spans = roles.map(({ dates }) => {
-  const [start, end] = dates.split("–").map(toMonth);
-  return { start, end };
-});
 const timelineEnd = Math.max(...spans.map(({ end }) => end));
 const timelineStart = Math.min(...spans.map(({ start }) => start));
 
@@ -171,6 +140,34 @@ const timelineHeight = Math.max(
   labelYs[labelYs.length - 1] + LABEL_HEIGHT,
 );
 
+/**
+ * The blueprint theme's scale ruler: a tick at each new year, skipping ones
+ * that would crowd the previous tick (where empty stretches are squeezed).
+ */
+const MIN_TICK_GAP = 16;
+const yearTicks = (() => {
+  const ticks: { year: number; y: number }[] = [];
+  const firstYear = Math.floor(timelineStart / 12) + 1;
+  const lastYear = Math.floor((timelineEnd - 1) / 12);
+  for (let year = lastYear; year >= firstYear; year--) {
+    const y = toY(year * 12);
+    const previous = ticks.at(-1);
+    if (!previous || y - previous.y >= MIN_TICK_GAP) ticks.push({ year, y });
+  }
+  return ticks;
+})();
+
+/** "1Y 5M": how long a role lasted, for the blueprint's dimension line */
+const duration = (index: number) => {
+  const months = spans[index].end - spans[index].start;
+  return [
+    Math.floor(months / 12) && `${Math.floor(months / 12)}Y`,
+    months % 12 && `${months % 12}M`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+
 /** A label's text, a little shorter than the room it's given */
 const LABEL_TEXT_HEIGHT = LABEL_HEIGHT - 4;
 
@@ -250,8 +247,10 @@ export const WorkExperience: FC = () => {
         aria-hidden
         onClick={() => setSelectedIndex(index)}
         {...hoverProps(index)}
+        // The blueprint theme hatches the bars that aren't selected
+        data-selected={isSelected || undefined}
         className={classNames(
-          "absolute cursor-pointer transition-colors",
+          "timeline-bar absolute cursor-pointer transition-colors",
           isSelected
             ? "bg-neutral-900 dark:bg-neutral-100"
             : isHovered
@@ -296,7 +295,7 @@ export const WorkExperience: FC = () => {
         >
           <span
             className={classNames(
-              "leading-snug transition-colors",
+              "timeline-company leading-snug transition-colors",
               role.via ? "font-medium" : "text-lg font-semibold tracking-tight",
               isSelected
                 ? "text-neutral-900 dark:text-neutral-100"
@@ -319,30 +318,60 @@ export const WorkExperience: FC = () => {
     roles[selectedIndex];
 
   return (
-    <Section id="work-experience" heading="Work">
-      <ul aria-label="Skills" className="flex flex-wrap gap-2 mb-10">
-        {skills.map((skill) => (
-          <Tag key={skill}>{skill}</Tag>
-        ))}
-      </ul>
-      <div className="grid gap-10 md:grid-cols-[15rem_1fr]">
+    <Section id="work-experience" heading="Work experience">
+      <RocketJourney
+        selectedIndex={selectedIndex}
+        onSelect={setSelectedIndex}
+        idPrefix={`${id}-journey`}
+        panelId={panelId}
+      />
+      <div className="text-panel timeline-grid journey-card grid gap-10 md:grid-cols-[15rem_1fr]">
         <div
           role="tablist"
           aria-label="Roles"
           aria-orientation="vertical"
           onKeyDown={onKeyDown}
-          className="relative"
+          className="timeline-drawing relative"
           style={{ height: timelineHeight }}
         >
           {roles.map((_, index) => renderTab(index))}
           {roles.map((_, index) => renderBar(index))}
+          {/* Only the blueprint theme shows these drafting marks */}
+          <div
+            aria-hidden
+            className="blueprint-only absolute top-0 right-[calc(100%+2.75rem)] h-full w-10 border-r border-neutral-500 pointer-events-none font-mono text-[0.625rem] text-neutral-500"
+          >
+            {yearTicks.map(({ year, y }) => (
+              <span
+                key={year}
+                className="absolute right-0 flex items-center gap-1 -translate-y-1/2"
+                style={{ top: y }}
+              >
+                {year}
+                <span className="w-2 h-px bg-current" />
+              </span>
+            ))}
+          </div>
+          <div
+            aria-hidden
+            className="blueprint-only dimension-line absolute right-[calc(100%+1.625rem)] w-px bg-neutral-700 pointer-events-none transition-[top,height] duration-300 dark:bg-neutral-200"
+            style={{
+              top: bars[selectedIndex].top,
+              height: bars[selectedIndex].height,
+            }}
+          >
+            <span className="absolute top-1/2 left-1.5 -translate-y-1/2 font-mono text-[0.625rem] tracking-wider whitespace-nowrap text-neutral-700 [writing-mode:vertical-rl] dark:text-neutral-200">
+              {duration(selectedIndex)}
+            </span>
+          </div>
         </div>
         <div
           id={panelId}
           role="tabpanel"
           aria-labelledby={tabId(selectedIndex)}
           tabIndex={0}
-          className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
+          key={selectedIndex}
+          className="journey-details rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
         >
           {/* The selector already names the role: the title links its website instead */}
           <h3 className="m-0 text-2xl font-semibold tracking-tight leading-snug">

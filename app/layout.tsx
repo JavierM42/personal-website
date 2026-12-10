@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Architects_Daughter,
+  Geist,
+  Geist_Mono,
+  Orbitron,
+} from "next/font/google";
 import { ReactNode } from "react";
 import { crossSiteRevealHead } from "../components/experience/crossSiteReveal";
 import { SiteAnalytics } from "../components/SiteAnalytics";
@@ -19,6 +24,19 @@ export const viewport: Viewport = {
 
 // Self-hosted by next/font, as CSS variables for the theme in globals.css
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+// Headings in the blueprint theme, see app/globals.css
+const architectsDaughter = Architects_Daughter({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-architect",
+  preload: false,
+});
+// Headings in the space theme
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  variable: "--font-space",
+  preload: false,
+});
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
@@ -26,7 +44,10 @@ const geistMono = Geist_Mono({
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${architectsDaughter.variable} ${orbitron.variable}`}
+    >
       <head>
         <style
           dangerouslySetInnerHTML={{ __html: crossSiteRevealHead.style }}

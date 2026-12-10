@@ -20,8 +20,10 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --shadow-lg: 0 0px 15px -1px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 0px 25px -3px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-lg:
+    0 0px 15px -1px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl:
+    0 0px 25px -3px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
 
 @utility bg-gradient-radial {
@@ -47,6 +49,20 @@
 
   @supports (corner-shape: squircle) {
     border-radius: 50%;
+    corner-shape: squircle;
+  }
+}
+
+/*
+ * A squircle stretched sideways: the corners of a .squircle as tall as the
+ * box, so it widens out of a square one without changing its ends. Set
+ * --squircle-height to the box's height.
+ */
+@utility squircle-wide {
+  border-radius: calc(var(--squircle-height) * 0.28);
+
+  @supports (corner-shape: squircle) {
+    border-radius: calc(var(--squircle-height) * 0.5);
     corner-shape: squircle;
   }
 }
@@ -198,7 +214,8 @@
   border-radius: var(--border-radius);
   padding: var(--border-width);
   background-image: var(--border-gradient);
-  mask: linear-gradient(#fff 0 0) content-box subtract,
+  mask:
+    linear-gradient(#fff 0 0) content-box subtract,
     linear-gradient(#fff 0 0);
 }
 /* end gradient border */
@@ -268,7 +285,8 @@
     var(--tw-gradient-from) 100%
   );
   background-size: 33.33% 100%;
-  animation: animate-gradient-button 6s linear infinite,
+  animation:
+    animate-gradient-button 6s linear infinite,
     animate-gradient-button linear infinite 1s reverse paused;
   animation-composition: add;
 }
@@ -288,3 +306,904 @@
 }
 
 /* hljs syntax highlighting. colors: was text-purple-dark, text-primary-container-light and text-outline */
+
+/*
+ * Blueprint theme (see components/useTheme.ts): light mode is blue ink on
+ * paper, dark mode white lines on blueprint blue. Every component colors
+ * itself with Tailwind's neutral grays, so swapping that palette for blues
+ * recolors the whole site; the rules after it add the drafting details.
+ * Unlayered, so they win over the utility classes.
+ */
+.theme-blueprint {
+  --color-white: #fbfdff;
+  --color-neutral-50: #eef4fb;
+  --color-neutral-100: #dfe9f6;
+  --color-neutral-200: #c3d5ec;
+  --color-neutral-300: #a2bfe2;
+  --color-neutral-400: #7fa3d3;
+  --color-neutral-500: #5a84bd;
+  --color-neutral-600: #3e6ba8;
+  --color-neutral-700: #2d5a99;
+  --color-neutral-800: #23508f;
+  --color-neutral-900: #1a4580;
+  --color-neutral-950: #143a6d;
+  --blueprint-grid: color-mix(
+    in srgb,
+    var(--color-neutral-500) 18%,
+    transparent
+  );
+  --blueprint-grid-major: color-mix(
+    in srgb,
+    var(--color-neutral-500) 35%,
+    transparent
+  );
+}
+
+.theme-blueprint.dark {
+  --blueprint-grid: rgb(255 255 255 / 0.07);
+  --blueprint-grid-major: rgb(255 255 255 / 0.15);
+}
+
+/* Grid paper, fixed so the preview's copy of the page lines up with it */
+body.theme-blueprint,
+.color-scheme-lens.theme-blueprint {
+  background-image:
+    linear-gradient(var(--blueprint-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blueprint-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--blueprint-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-attachment: fixed;
+}
+
+/* Architect's lettering */
+.theme-blueprint :is(h1, h2, h3) {
+  font-family: var(--font-architect), var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* The lettering runs wider: the headline keeps to one line on wide screens */
+@media (min-width: 40rem) {
+  .theme-blueprint h1 {
+    font-size: 3.5rem;
+  }
+}
+
+/* Drafted, not molded: straight corners, chamfered toggles, no shadows */
+.theme-blueprint * {
+  box-shadow: none;
+}
+
+.theme-blueprint .squircle-corners {
+  border-radius: 0;
+  corner-shape: round;
+}
+
+.theme-blueprint .rounded-full {
+  border-radius: 2px;
+}
+
+.theme-blueprint .squircle,
+.theme-blueprint .squircle-wide {
+  border-radius: 0;
+}
+
+@supports (corner-shape: bevel) {
+  .theme-blueprint .squircle {
+    border-radius: 22%;
+    corner-shape: bevel;
+  }
+
+  .theme-blueprint .squircle-wide {
+    border-radius: calc(var(--squircle-height) * 0.22);
+    corner-shape: bevel;
+  }
+}
+
+/* Section headings in drafting caps, ruled off like a drawing's labels */
+.theme-blueprint .section-heading {
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--color-neutral-700);
+  font-family: var(--font-mono);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.theme-blueprint.dark .section-heading {
+  border-color: var(--color-neutral-200);
+}
+
+/* Text sits on paper panels, so the grid doesn't run through it */
+.theme-blueprint .text-panel {
+  padding: 1.5rem;
+  border: 1px solid var(--color-neutral-300);
+  background-color: var(--color-white);
+}
+
+.theme-blueprint.dark .text-panel {
+  border-color: var(--color-neutral-700);
+  background-color: var(--color-neutral-900);
+}
+
+@media (min-width: 40rem) {
+  .theme-blueprint .text-panel {
+    padding: 2rem;
+  }
+}
+
+/*
+ * Pen lines traced around the boxes: two strokes per edge, overshooting the
+ * corners like drafting lines, each wobbled by its own filter (see
+ * components/PenFilters.tsx). The box's own border fades back behind them.
+ */
+.theme-blueprint :is(.text-panel, .squircle-corners) {
+  position: relative;
+  border-color: var(--color-neutral-200);
+}
+
+.theme-blueprint.dark :is(.text-panel, .squircle-corners) {
+  border-color: var(--color-neutral-800);
+}
+
+.theme-blueprint :is(.text-panel, .squircle-corners)::before,
+.theme-blueprint :is(.text-panel, .squircle-corners)::after {
+  --pen: var(--color-neutral-700);
+  --overshoot: 10px;
+  --stroke: 2px;
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--overshoot));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--pen), var(--pen)) left 0 top var(--overshoot) / 100%
+      var(--stroke) no-repeat,
+    linear-gradient(var(--pen), var(--pen)) left 0 bottom var(--overshoot) /
+      100% var(--stroke) no-repeat,
+    linear-gradient(var(--pen), var(--pen)) left var(--overshoot) top 0 /
+      var(--stroke) 100% no-repeat,
+    linear-gradient(var(--pen), var(--pen)) right var(--overshoot) top 0 /
+      var(--stroke) 100% no-repeat;
+  filter: url(#pen-line-1);
+}
+
+/* The second pass: shorter overshoot, a bit off the first, lighter */
+.theme-blueprint :is(.text-panel, .squircle-corners)::after {
+  --overshoot: 5px;
+  --stroke: 1.5px;
+  translate: 1px -1px;
+  opacity: 0.55;
+  filter: url(#pen-line-2);
+}
+
+.theme-blueprint.dark :is(.text-panel, .squircle-corners)::before,
+.theme-blueprint.dark :is(.text-panel, .squircle-corners)::after {
+  --pen: var(--color-neutral-200);
+}
+
+/* Each section is a numbered sheet of the drawing set */
+.theme-blueprint main {
+  counter-reset: sheet;
+}
+
+.theme-blueprint .section-heading::before {
+  counter-increment: sheet;
+  content: "A-" counter(sheet, decimal-leading-zero);
+  align-self: center;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--color-neutral-500);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* The timeline's other roles are hatched, like sectioned material */
+.theme-blueprint .timeline-bar:not([data-selected]) {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-neutral-500) 0 1px,
+    transparent 1px 4px
+  );
+  outline: 1px solid var(--color-neutral-500);
+  outline-offset: -1px;
+}
+
+/* Drafting marks only the blueprint theme shows, e.g. the timeline's ruler */
+.blueprint-only {
+  display: none;
+}
+
+.theme-blueprint .blueprint-only {
+  display: revert-layer;
+}
+
+/* The timeline's selected role, dimensioned: arrowheads at both ends */
+.dimension-line::before,
+.dimension-line::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  border-inline: 3.5px solid transparent;
+}
+
+.dimension-line::before {
+  top: 0;
+  border-bottom: 7px solid currentColor;
+}
+
+.dimension-line::after {
+  bottom: 0;
+  border-top: 7px solid currentColor;
+}
+
+.theme-blueprint .dimension-line {
+  color: var(--color-neutral-700);
+}
+
+.theme-blueprint.dark .dimension-line {
+  color: var(--color-neutral-200);
+}
+
+/* Room on the timeline's left for its ruler and dimension line */
+.theme-blueprint .timeline-drawing {
+  margin-left: 6rem;
+}
+
+@media (min-width: 48rem) {
+  .theme-blueprint .timeline-grid {
+    grid-template-columns: 21rem 1fr;
+  }
+}
+
+/* Company names in drafting caps */
+.theme-blueprint .timeline-company {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The drawing's title block, see components/TitleBlock.tsx */
+.title-block {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .theme-blueprint .title-block {
+    display: grid;
+  }
+}
+
+/*
+ * Space theme (see components/useTheme.ts): an alien planet's surface at
+ * sunset, drawn by components/SpaceScene.tsx behind the page. Light mode is
+ * the sun going down, dark mode the night after it. Like blueprint, it swaps
+ * the neutral palette, here for sunset desert tones turning alien purple.
+ */
+.space-only {
+  display: none;
+}
+
+.theme-space .space-only {
+  display: revert-layer;
+}
+
+.theme-space {
+  --color-white: #fffaf4;
+  --color-neutral-50: #fff5ec;
+  --color-neutral-100: #fde6d6;
+  --color-neutral-200: #f6cdb8;
+  --color-neutral-300: #e8aaa0;
+  --color-neutral-400: #c97f8f;
+  --color-neutral-500: #8e4776;
+  --color-neutral-600: #74386f;
+  --color-neutral-700: #5c2c68;
+  --color-neutral-800: #43215a;
+  --color-neutral-900: #2c1646;
+  --color-neutral-950: #1a0c2e;
+
+  /* The scene, see components/SpaceScene.tsx: the sun going down */
+  --space-sky-1: #3b2363;
+  --space-sky-2: #7a3b78;
+  --space-sky-3: #c8607a;
+  --space-sky-4: #f08f6e;
+  --space-sky-5: #ffc98f;
+  --space-stars: #fff;
+  --space-stars-opacity: 0.85;
+  --space-dust: #ffd9b8;
+  --space-dust-opacity: 0.4;
+  --space-sun-core: #fff6e0;
+  --space-sun-glow: #ffd7a0;
+  --space-sun-ray: #fff1d6;
+  --space-halo-opacity: 0.6;
+  --space-rays-opacity: 0.6;
+  --space-planets-dim: 0;
+  --space-haze: #ffc79a;
+  /* Each kind of rock in four tones: lit, half lit, shade, deep shade */
+  --space-far-1: #f4ac8c;
+  --space-far-2: #e6998a;
+  --space-far-3: #cc7e88;
+  --space-far-4: #b96e82;
+  --space-far-5: #fcc4a2;
+  --space-mid-1: #f08a5d;
+  --space-mid-2: #db7454;
+  --space-mid-3: #a2465e;
+  --space-mid-4: #7f3655;
+  --space-mid-5: #ffad7c;
+  --space-spire-1: #ea7a4c;
+  --space-spire-2: #cf6244;
+  --space-spire-3: #7a2e50;
+  --space-spire-4: #5c2246;
+  --space-spire-5: #ff9e6c;
+  --space-ground-far: #f6b27d;
+  --space-ground-near: #dc744f;
+  --space-ground-light: #ffd3a0;
+  --space-ground-dark: #b9533f;
+  --space-ledge-top: #d96a48;
+  --space-ledge-face: #6a2446;
+  --space-ledge-line: #883452;
+  --space-cast: #5c1d42;
+  /* Cracks in the ground, lit from below only at night */
+  --space-crack: #6a2240;
+  --space-crack-light: #7ff3ff;
+  --space-night: 0;
+
+  /* Panels of glass: a highlight along the top edge, not a rainbow */
+  --space-panel: color-mix(in srgb, var(--color-white) 90%, transparent);
+  --space-edge: linear-gradient(
+    170deg,
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0.4) 35%,
+    rgb(110 58 104 / 0.28)
+  );
+  --space-shadow: 0 24px 40px -28px rgb(36 9 44 / 0.55);
+  --space-glare: rgb(255 255 255 / 0.5);
+  --space-title: linear-gradient(100deg, #3d1a5c, #7b2a5e 55%, #a3401f);
+}
+
+.theme-space.dark {
+  /* The night after: the sun down, its glow over the horizon */
+  --space-sky-1: #05030f;
+  --space-sky-2: #120a2c;
+  --space-sky-3: #2a1342;
+  --space-sky-4: #5a2250;
+  --space-sky-5: #9a4250;
+  --space-stars-opacity: 1;
+  --space-dust: #9a78d8;
+  --space-dust-opacity: 0.16;
+  --space-sun-core: #ffcf8a;
+  --space-sun-glow: #ff7a4a;
+  --space-sun-ray: #ff9a6b;
+  --space-halo-opacity: 0.8;
+  --space-rays-opacity: 0.2;
+  --space-planets-dim: 0.5;
+  --space-haze: #5a2450;
+  --space-far-1: #5e2c57;
+  --space-far-2: #502552;
+  --space-far-3: #3c1b46;
+  --space-far-4: #30163d;
+  --space-far-5: #6e3862;
+  --space-mid-1: #55224b;
+  --space-mid-2: #461c44;
+  --space-mid-3: #2a0f33;
+  --space-mid-4: #1f0a2a;
+  --space-mid-5: #6a2d5c;
+  --space-spire-1: #4e1f43;
+  --space-spire-2: #3f193c;
+  --space-spire-3: #1c0a24;
+  --space-spire-4: #13061a;
+  --space-spire-5: #62284f;
+  --space-ground-far: #4a2045;
+  --space-ground-near: #2a0f2c;
+  --space-ground-light: #5e2a50;
+  --space-ground-dark: #1a0820;
+  --space-ledge-top: #3a1634;
+  --space-ledge-face: #12051a;
+  --space-ledge-line: #24102e;
+  --space-cast: #05010a;
+  --space-crack: #0b0514;
+  --space-night: 1;
+
+  --space-panel: color-mix(in srgb, var(--color-neutral-950) 86%, transparent);
+  --space-edge: linear-gradient(
+    170deg,
+    rgb(255 210 180 / 0.55),
+    rgb(255 255 255 / 0.08) 40%,
+    rgb(140 90 220 / 0.25)
+  );
+  --space-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.85);
+  --space-glare: rgb(255 220 200 / 0.14);
+  --space-title: linear-gradient(100deg, #ffc48a, #ff8fb8 50%, #c9b8ff);
+}
+
+/* The scene covers the page; this is what shows while it loads */
+body.theme-space,
+.color-scheme-lens.theme-space {
+  background-color: var(--space-sky-3);
+}
+
+/* The scene's still layers: an image for each color scheme */
+.space-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+.space-image-dark,
+.dark .space-image-light {
+  display: none;
+}
+
+.dark .space-image-dark {
+  display: block;
+}
+
+/*
+ * Shafts of light rising from the cracks, at night: they blur and brighten
+ * what's behind them, as light through dust does, fading as they rise
+ */
+.space-shafts {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1600px;
+  height: 1000px;
+  transform-origin: 0 0;
+}
+
+.dark .space-shafts {
+  display: block;
+}
+
+.space-shaft {
+  position: absolute;
+  /* A soft column, brightest at its foot, its sides and top fading out */
+  background: radial-gradient(
+    ellipse 50% 100% at 50% 100%,
+    rgb(160 248 255 / 0.7),
+    rgb(127 243 255 / 0.18) 55%,
+    transparent
+  );
+  backdrop-filter: blur(3px) brightness(1.15);
+  mask-image: radial-gradient(
+    ellipse 50% 100% at 50% 100%,
+    #000 35%,
+    transparent 100%
+  );
+}
+
+/* The parallax layers move on their own, without repainting */
+.space-layer {
+  will-change: transform;
+}
+
+/* The scene's moving parts */
+.space-stars {
+  fill: var(--space-stars);
+  opacity: var(--space-stars-opacity);
+}
+
+.space-twinkle {
+  animation: space-twinkle 3.5s ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes space-twinkle {
+  to {
+    opacity: 0.2;
+  }
+}
+
+.space-shooting-star {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 70 400;
+  stroke-dashoffset: 470;
+  opacity: 0;
+  animation: space-shooting-star 11s linear var(--delay, 0s) infinite;
+}
+
+@keyframes space-shooting-star {
+  0% {
+    stroke-dashoffset: 470;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  9% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Links loose over the scene get a patch to stand on */
+.theme-space .see-all {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--space-panel);
+  box-shadow: var(--space-shadow);
+}
+
+/* No rules between sections: the scene is enough */
+.theme-space main > * {
+  border-color: transparent;
+}
+
+/*
+ * Panels of glass, in perspective: they lean toward the cursor (see the
+ * pointer handler in components/SpaceScene.tsx), catch a glare where it
+ * is, and rise into view as the page scrolls.
+ */
+@property --tilt-x {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --tilt-y {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --rise {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --rise-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.theme-space :is(.text-panel, .squircle-corners) {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(var(--space-panel), var(--space-panel)) padding-box,
+    var(--space-edge) border-box;
+  box-shadow: var(--space-shadow);
+  transform: perspective(1100px) rotateX(calc(var(--rise) + var(--tilt-y)))
+    rotateY(var(--tilt-x)) translateY(var(--rise-y));
+  transform-origin: 50% 100%;
+  transition:
+    --tilt-x 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    --tilt-y 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.theme-space :is(.text-panel, .squircle-corners)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 0%),
+    var(--space-glare),
+    transparent 55%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.theme-space :is(.text-panel, .squircle-corners):hover::after {
+  opacity: 1;
+}
+
+@supports (animation-timeline: view()) {
+  .theme-space :is(.text-panel, .squircle-corners) {
+    animation: space-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 280px;
+  }
+
+  /* The preview's copy of the page doesn't scroll: it shows things as they are */
+  .color-scheme-lens :is(.text-panel, .squircle-corners) {
+    animation: none;
+  }
+}
+
+@keyframes space-rise {
+  from {
+    --rise: 28deg;
+    --rise-y: 60px;
+  }
+  to {
+    --rise: 0deg;
+    --rise-y: 0px;
+  }
+}
+
+.theme-space .text-panel {
+  padding: 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .theme-space .text-panel {
+    padding: 2rem;
+  }
+}
+
+/* Headings in a space-age face; the headline in the sunset's colors */
+.theme-space :is(h1, h3) {
+  font-family: var(--font-space);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.theme-space h1 {
+  background: var(--space-title);
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(2rem, 6vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.theme-space h3 {
+  font-size: 1.05em;
+}
+
+/* Section headings on a strip of glass, numbered like a ship's decks */
+.theme-space main {
+  counter-reset: sector;
+}
+
+.theme-space .section-heading {
+  width: fit-content;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.65rem 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(var(--space-panel), var(--space-panel)) padding-box,
+    var(--space-edge) border-box;
+  box-shadow: var(--space-shadow);
+  font-family: var(--font-space);
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.theme-space .section-heading::before {
+  counter-increment: sector;
+  content: counter(sector, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--color-neutral-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-space :is(.space-twinkle, .space-shooting-star) {
+    animation: none;
+  }
+
+  .theme-space :is(.text-panel, .squircle-corners) {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Work experience as a system of planets (components/home/work/RocketJourney.tsx) */
+.theme-space .timeline-drawing {
+  display: none;
+}
+
+.theme-space .timeline-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The picked planet sits over the card's top: the card starts under its middle */
+.theme-space .orbit {
+  margin-top: 1rem;
+}
+
+.theme-space .journey-card {
+  margin-top: 0;
+  padding-top: calc(var(--journey-overlap, 0px) + 1rem);
+}
+
+/*
+ * Where the track is wider than the room, it scrolls sideways. Its box
+ * reaches down over the card's top, so the picked planet isn't cut off.
+ */
+.orbit-scrolls {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding-top: 16px;
+  margin-top: -16px;
+  padding-bottom: var(--overlap);
+  margin-bottom: calc(-1 * var(--overlap));
+  overscroll-behavior-x: contain;
+}
+
+.orbit-scrolls::-webkit-scrollbar {
+  display: none;
+}
+
+/* The way ahead, dashed; the way flown, solid; both on a soft casing */
+.orbit-casing {
+  fill: none;
+  stroke: var(--space-panel);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.orbit-trail {
+  fill: none;
+  stroke: var(--color-neutral-500);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.orbit-flown {
+  fill: none;
+  stroke: var(--space-trail);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+
+.theme-space {
+  --space-trail: #9c2b5a;
+}
+
+.theme-space.dark {
+  --space-trail: #ffb27a;
+}
+
+.theme-space.dark .orbit-trail {
+  stroke: var(--color-neutral-500);
+}
+
+.orbit-body {
+  transform-origin: 50% 50%;
+  will-change: transform;
+  cursor: pointer;
+}
+
+/* The drawing has room for rings around the body: it reaches past the button */
+.orbit-planet {
+  inset: -43.75%;
+  width: 187.5%;
+  height: 187.5%;
+  pointer-events: none;
+  transition: scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.orbit-body:is(:hover, :focus-visible):not([aria-selected="true"])
+  .orbit-planet {
+  scale: 1.12;
+}
+
+.orbit-label {
+  /* Centered, or leaning off to one side, away from the path */
+  translate: calc(-50% + var(--lean, 0) * 38%) 0;
+  transition: translate 0.3s;
+  scale: var(--inverse-scale, 1);
+  transform-origin: 50% 0;
+  margin-top: 6px;
+  padding: 2px 7px;
+  background: color-mix(in srgb, var(--space-panel) 80%, transparent);
+  pointer-events: none;
+}
+
+.orbit-label-above {
+  transform-origin: 50% 100%;
+  margin-top: 0;
+  margin-bottom: 6px;
+}
+
+.orbit-label-selected {
+  padding: 4px 10px;
+  background: var(--space-panel);
+  box-shadow: var(--space-shadow);
+}
+
+.orbit-name {
+  font-family: var(--font-space);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+  transition: color 0.2s;
+}
+
+.orbit-body:is(:hover, :focus-visible) .orbit-name,
+.orbit-label-selected .orbit-name {
+  color: var(--color-neutral-900);
+}
+
+.theme-space.dark .orbit-name {
+  color: var(--color-neutral-300);
+}
+
+.theme-space.dark .orbit-body:is(:hover, :focus-visible) .orbit-name,
+.theme-space.dark .orbit-label-selected .orbit-name {
+  color: var(--color-neutral-50);
+}
+
+.orbit-label-selected .orbit-name {
+  font-size: 0.95rem;
+}
+
+.orbit-dates {
+  color: var(--color-neutral-500);
+}
+
+.theme-space.dark .orbit-dates {
+  color: var(--color-neutral-400);
+}
+
+.orbit-next {
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--color-neutral-400);
+  background: color-mix(in srgb, var(--color-neutral-950) 12%, transparent);
+}
+
+.orbit-next-mark {
+  font-family: var(--font-space);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--color-neutral-400);
+}
+
+.orbit-flame {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  scale: 0.6 1;
+  transition: scale 0.3s;
+}
+
+[data-flying] .orbit-flame {
+  scale: 1.3 1.1;
+}
+
+/* The details change with the role, coming in from the planet above */
+.theme-space .journey-details {
+  animation: journey-details 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes journey-details {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-space .journey-details {
+    animation: none;
+  }
+}

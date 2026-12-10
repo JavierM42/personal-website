@@ -8,7 +8,7 @@ export const SeeAllLink: FC<{ href: string; children: string }> = ({
 }) => (
   <Link
     href={href}
-    className="group inline-flex items-center gap-1 mt-6 text-sm no-underline text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+    className="see-all group inline-flex items-center gap-1 mt-6 text-sm no-underline text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
   >
     {children}
     <span

@@ -14,7 +14,7 @@ export default function Home() {
       navbarContent={
         <div className="hidden md:contents">
           <a href="#about">About</a>
-          <a href="#work-experience">Work</a>
+          <a href="#work-experience">Work experience</a>
           <a href="#open-source">Open source</a>
           <a href="#blog">Blog</a>
           <a href="#contact">Contact</a>

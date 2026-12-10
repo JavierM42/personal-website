@@ -5,9 +5,11 @@ import { ClaudeCodeLogo } from "../ClaudeCodeLogo";
 import { ColorSchemeIcon } from "../ColorSchemeIcon";
 import { useNavSlot } from "../nav/NavSlot";
 import { useColorScheme } from "../useColorScheme";
+import { useTheme } from "../useTheme";
 import WithTooltip from "../WithTooltip";
 import { navigateWithReveal } from "./crossSiteReveal";
 import { SquircleToggle, SquircleToggleProps } from "./SquircleToggle";
+import { ThemePicker } from "./ThemePicker";
 import { usePreviewLens } from "./usePreviewLens";
 
 type Props = {
@@ -37,11 +39,12 @@ export const ExperienceToggles: FC<Props> = ({
   const [isBeforeAi, setIsBeforeAi] = useState(false);
   const { colorScheme, toggleColorScheme } = useColorScheme();
   const otherColorScheme = colorScheme === "dark" ? "light" : "dark";
+  const { theme } = useTheme();
   const beforeAiUrl = beforeAiPaths[pathname] ?? `/no-ai${pathname}`;
 
   // While hovered, each toggle grows a blob previewing what a click does
   const colorSchemePreview = usePreviewLens({
-    content: { kind: "copy", colorScheme: otherColorScheme },
+    content: { kind: "copy", colorScheme: otherColorScheme, theme },
     measure: squircleRect,
   });
   const beforeAiPreview = usePreviewLens({
@@ -130,7 +133,6 @@ export const ExperienceToggles: FC<Props> = ({
         }).then(colorSchemePreview.endSwitch);
       },
     },
-    { id: "theme", label: "Theme", tooltip: "Theme", isOn: false },
   ];
 
   return (
@@ -147,6 +149,11 @@ export const ExperienceToggles: FC<Props> = ({
               isPlaceholder={isInNav}
             />
           ))}
+          <ThemePicker
+            size="large"
+            layoutId={isInNav ? undefined : "theme"}
+            isPlaceholder={isInNav}
+          />
         </div>
       )}
       {isInNav &&
@@ -158,6 +165,7 @@ export const ExperienceToggles: FC<Props> = ({
                 <SquircleToggle {...toggle} size="small" layoutId={id} />
               </WithTooltip>
             ))}
+            <ThemePicker size="small" layoutId="theme" />
           </div>,
           navSlot,
         )}

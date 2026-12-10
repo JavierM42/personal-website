@@ -130,13 +130,3 @@ export const roles: Role[] = [
     stack: ["Ruby", "Rails"],
   },
 ];
-
-/** The stack line at the top of the section */
-export const skills = [
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Tailwind CSS",
-  "Design systems",
-  "Ruby on Rails",
-];

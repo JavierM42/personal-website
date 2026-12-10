@@ -20,7 +20,7 @@ export const Section: FC<Props> = ({ id, heading, count, children }) => (
   >
     <h2
       id={`${id}-heading`}
-      className="flex items-baseline gap-3 m-0 mb-10 text-2xl font-semibold tracking-tight normal-case text-neutral-900 dark:text-neutral-100"
+      className="section-heading flex items-baseline gap-3 m-0 mb-10 text-2xl font-semibold tracking-tight normal-case text-neutral-900 dark:text-neutral-100"
     >
       {heading}
       {count !== undefined && (
