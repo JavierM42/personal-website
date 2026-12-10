@@ -5,6 +5,7 @@ import { NAV_HEIGHT } from "../../nav/NavSlot";
 import { ContactDock } from "./ContactDock";
 import { IdentityCard } from "./IdentityCard";
 import { StartButton } from "./StartButton";
+import { useSectionSnap } from "./useSectionSnap";
 import { useIsPastHero } from "./useIsPastHero";
 
 export const ExperienceHero: FC = () => {
@@ -12,6 +13,7 @@ export const ExperienceHero: FC = () => {
   const shouldReduceMotion = useReducedMotion();
   // Toggles and contact links move out of the hero together
   const isPastHero = useIsPastHero(sectionRef);
+  useSectionSnap();
 
   // Scroll so the content after the hero starts right under the nav bar
   const scrollToContent = () => {
