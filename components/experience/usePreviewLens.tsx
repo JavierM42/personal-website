@@ -5,7 +5,12 @@ import {
   ValueAnimationTransition,
 } from "framer-motion";
 import { PointerEvent, ReactNode, useRef, useState } from "react";
-import { LensContent, PreviewLens } from "./PreviewLens";
+import {
+  discardPreparedLens,
+  LensContent,
+  PreviewLens,
+  prepareLens,
+} from "./PreviewLens";
 
 /**
  * How big the preview gets, from the window size: quickly to the first
@@ -89,6 +94,8 @@ export const usePreviewLens = ({
     movePointer(event);
     if (event.pointerType !== "mouse" || suppressed.current !== "no") return;
     const rect = measure(event.currentTarget);
+    // Made in the background while the hover lingers, ready when it opens
+    if (!isMounted.current) prepareLens(content, LENS_DELAY_MS * 0.75);
     window.clearTimeout(openTimer.current);
     openTimer.current = window.setTimeout(() => {
       // Smaller than the button, so the wobble stays hidden behind it
@@ -118,6 +125,8 @@ export const usePreviewLens = ({
   };
 
   const close = () => {
+    // Left before it opened: what was made ahead isn't needed
+    if (!isMounted.current) discardPreparedLens();
     window.clearTimeout(openTimer.current);
     window.clearTimeout(growTimer.current);
     isGrowDue.current = false;

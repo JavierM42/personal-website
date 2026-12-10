@@ -25,13 +25,16 @@ const CYCLE_MS = 2600;
  * app/globals.css). It cycles through a few while hovered, and the next
  * hover picks up where the last left off, from a random start each visit;
  * it holds while the pointer is on the cube, and for good once the cube is
- * played with, keeping it out. Without hover, a tap moves on.
+ * played with, keeping it out. Without hover, a first tap reveals it and
+ * each tap after moves on.
  */
 export const IdentityCard: FC = () => {
   const [index, setIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [canHover, setCanHover] = useState(true);
+  // Without hover: tapped once, so the rest of the title shows
+  const [isRevealed, setIsRevealed] = useState(false);
   // Played with the cube: it stays, and the titles stop
   const [hasPlayed, setHasPlayed] = useState(false);
   const advanceTimeout = useRef(0);
@@ -41,7 +44,7 @@ export const IdentityCard: FC = () => {
   const [isCubeSolved, setIsCubeSolved] = useState(false);
   const aside = ASIDES[index];
   // The card shows the rest of its title only while hovered, where it can be
-  const isCube = aside === CUBE_ASIDE && (isHovered || !canHover || hasPlayed);
+  const isCube = aside === CUBE_ASIDE && (isHovered || isRevealed || hasPlayed);
 
   useEffect(() => {
     if (!isCube) return;
@@ -82,15 +85,18 @@ export const IdentityCard: FC = () => {
         advanceTimeout.current = window.setTimeout(advance, 300);
       }}
       onClick={() => {
-        if (!canHover && !hasPlayed) advance();
+        if (canHover || hasPlayed) return;
+        if (isRevealed) advance();
+        else setIsRevealed(true);
       }}
       className={classNames(
-        "group squircle-corners inline-flex items-center gap-6 p-4 pr-10 mb-20 text-left bg-white border shadow-sm border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 sm:gap-7 sm:p-5 sm:pr-12",
+        "group squircle-corners inline-flex max-w-full items-center gap-5 p-5 pr-8 mb-20 text-left bg-white border shadow-sm border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 sm:gap-7 sm:pr-12",
         // Keeps the rest of the title out, see .identity-aside
         hasPlayed && "identity-pinned",
+        isRevealed && "identity-revealed",
       )}
     >
-      <div className="relative shrink-0 w-24 h-24 sm:w-28 sm:h-28">
+      <div className="relative shrink-0 w-20 h-20 min-[375px]:w-24 min-[375px]:h-24 sm:w-28 sm:h-28">
         <Image
           src="/javi.jpg"
           alt="Photo of Javier Morales"
@@ -138,7 +144,7 @@ export const IdentityCard: FC = () => {
                 key={text}
                 aria-hidden={text !== aside || undefined}
                 className={classNames(
-                  "[grid-area:1/1] whitespace-nowrap",
+                  "[grid-area:1/1] min-[375px]:whitespace-nowrap",
                   text === aside ? "identity-aside-current" : "invisible",
                 )}
               >

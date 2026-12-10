@@ -66,57 +66,17 @@ export const PreviewLens: FC<Props> = ({
   onClosedRef.current = onClosed;
 
   useLayoutEffect(() => {
-    const layer = document.createElement("div");
-    layer.inert = true;
-    layer.setAttribute("aria-hidden", "true");
-    Object.assign(layer.style, {
-      position: "fixed",
-      inset: "0",
-      width: "auto",
-      overflow: "hidden",
-      pointerEvents: "none",
-      // Under the nav bar (z-40) and the contact dock (z-30), and under the
-      // toggle, which rises to z-21 while previewing: it grows from behind it
-      zIndex: "20",
-      ...(canBlurEdge()
-        ? {
-            maskImage: "linear-gradient(transparent, transparent)",
-            maskRepeat: "no-repeat",
-            maskSize: "100% 100%",
-          }
-        : { clipPath: "circle(0)" }),
-    });
-
-    if (content.kind === "copy") {
-      layer.className = document.body.className;
-      layer.classList.add("color-scheme-lens");
-      layer.classList.toggle("dark", content.colorScheme === "dark");
-      for (const theme of themes) {
-        const className = themeClassName(theme);
-        if (className) {
-          layer.classList.toggle(className, theme === content.theme);
-        }
-      }
-      layer.append(pageCopy());
-      onReadyRef.current();
-    } else {
-      const frame = document.createElement("iframe");
-      frame.src = content.url;
-      frame.tabIndex = -1;
-      Object.assign(frame.style, {
-        width: "100%",
-        height: "100%",
-        border: "0",
-        colorScheme: "normal",
-      });
-      frame.addEventListener("load", () => onReadyRef.current(), {
-        once: true,
-      });
-      layer.append(frame);
+    // Made ahead, while the pointer rested on the button, if it could be
+    const lens = takePreparedLens(content) ?? makeLens(content);
+    const { layer } = lens;
+    if (!layer.isConnected) document.documentElement.append(layer);
+    // Lined up with the page as it is now
+    const page = layer.querySelector<HTMLElement>(":scope > [data-page-copy]");
+    if (page) {
+      page.style.marginTop = `${-window.scrollY}px`;
+      hidePreviewing(page);
     }
-
-    // A sibling of <body>, so body.dark doesn't reach it
-    document.documentElement.append(layer);
+    lens.whenReady(() => onReadyRef.current());
     layerRef.current = layer;
 
     const close = () => onClosedRef.current();
@@ -176,24 +136,219 @@ export const PreviewLens: FC<Props> = ({
   return null;
 };
 
+type Lens = {
+  key: string;
+  layer: HTMLDivElement;
+  /** Calls back once the content can be shown: at once, or when a page loads */
+  whenReady: (callback: () => void) => void;
+};
+
+const keyOf = (content: LensContent) =>
+  content.kind === "copy"
+    ? `copy:${content.colorScheme}:${content.theme}`
+    : `page:${content.url}`;
+
 /**
- * A copy of the page as it is now. Offset by a margin, not a transform: a
+ * The fixed layer with the blob's content, cut to nothing until the blob
+ * draws itself: a copy of the page with the content's classes, or an iframe
+ */
+const makeLens = (content: LensContent): Lens => {
+  const layer = document.createElement("div");
+  layer.inert = true;
+  layer.setAttribute("aria-hidden", "true");
+  Object.assign(layer.style, {
+    position: "fixed",
+    inset: "0",
+    width: "auto",
+    overflow: "hidden",
+    pointerEvents: "none",
+    // Under the nav bar (z-40) and the contact dock (z-30), and under the
+    // toggle, which rises to z-21 while previewing: it grows from behind it
+    zIndex: "20",
+    ...(canBlurEdge()
+      ? {
+          maskImage: "linear-gradient(transparent, transparent)",
+          maskRepeat: "no-repeat",
+          maskSize: "100% 100%",
+        }
+      : { clipPath: "circle(0)" }),
+  });
+
+  if (content.kind === "copy") {
+    layer.className = document.body.className;
+    layer.classList.add("color-scheme-lens");
+    layer.classList.toggle("dark", content.colorScheme === "dark");
+    for (const theme of themes) {
+      const className = themeClassName(theme);
+      if (className) {
+        layer.classList.toggle(className, theme === content.theme);
+      }
+    }
+    layer.append(pageCopy());
+    return { key: keyOf(content), layer, whenReady: (callback) => callback() };
+  }
+
+  const frame = document.createElement("iframe");
+  frame.src = content.url;
+  frame.tabIndex = -1;
+  Object.assign(frame.style, {
+    width: "100%",
+    height: "100%",
+    border: "0",
+    colorScheme: "normal",
+  });
+  let isLoaded = false;
+  let onLoad: (() => void) | undefined;
+  frame.addEventListener(
+    "load",
+    () => {
+      isLoaded = true;
+      onLoad?.();
+    },
+    { once: true },
+  );
+  layer.append(frame);
+  return {
+    key: keyOf(content),
+    layer,
+    whenReady: (callback) => {
+      if (isLoaded) callback();
+      else onLoad = callback;
+    },
+  };
+};
+
+/**
+ * One lens made ahead of time. While the pointer rests on a button, before
+ * the preview opens, its content is copied (and its styles worked out, or
+ * its page loaded) when the browser is idle, so opening the preview
+ * doesn't hold up the page.
+ */
+let prepared: {
+  lens: Lens;
+  isStale: boolean;
+  observer: MutationObserver;
+} | null = null;
+let pendingPrepare: (() => void) | null = null;
+
+/** Makes the lens for this content when the browser has a moment */
+export const prepareLens = (content: LensContent, withinMs: number) => {
+  const key = keyOf(content);
+  if (prepared?.lens.key === key && !prepared.isStale) return;
+  cancelPrepare();
+  const make = () => {
+    pendingPrepare = null;
+    discardPreparedLens();
+    const lens = makeLens(content);
+    // Hidden: cut to nothing until the blob draws it
+    document.documentElement.append(lens.layer);
+    // A page that changes meanwhile (but not by the toggles' own hover
+    // states, which the copy hides) needs a fresh copy
+    const observer = new MutationObserver((records) => {
+      if (!prepared) return;
+      if (
+        records.some(
+          (record) =>
+            !(record.target instanceof Element) ||
+            !record.target.closest("[data-lens-source]"),
+        )
+      )
+        prepared.isStale = true;
+    });
+    if (content.kind === "copy")
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributeFilter: ["class"],
+      });
+    prepared = { lens, isStale: false, observer };
+  };
+  // Safari has no requestIdleCallback
+  if (typeof window.requestIdleCallback === "function") {
+    const handle = requestIdleCallback(make, { timeout: withinMs });
+    pendingPrepare = () => cancelIdleCallback(handle);
+  } else {
+    const handle = window.setTimeout(make, 0);
+    pendingPrepare = () => clearTimeout(handle);
+  }
+};
+
+const cancelPrepare = () => {
+  pendingPrepare?.();
+  pendingPrepare = null;
+};
+
+/** Drops a lens made ahead that wasn't used, e.g. when the pointer leaves */
+export const discardPreparedLens = () => {
+  cancelPrepare();
+  if (!prepared) return;
+  prepared.observer.disconnect();
+  prepared.lens.layer.remove();
+  prepared = null;
+};
+
+/** The lens made ahead for this content, if it's still current */
+const takePreparedLens = (content: LensContent) => {
+  cancelPrepare();
+  const lens =
+    prepared && !prepared.isStale && prepared.lens.key === keyOf(content)
+      ? prepared.lens
+      : null;
+  if (lens) {
+    prepared!.observer.disconnect();
+    prepared = null;
+  } else discardPreparedLens();
+  return lens;
+};
+
+/**
+ * The real toggle shows above the blob, so the copy's would only peek out.
+ * Found by its place in the page, as the copy has the same tree.
+ */
+const hidePreviewing = (page: HTMLElement) => {
+  for (const element of Array.from(
+    document.body.querySelectorAll("[data-previewing]"),
+  )) {
+    let copy: Element | undefined = page;
+    for (const index of pathFromBody(element)) copy = copy?.children[index];
+    if (copy instanceof HTMLElement && copy.tagName === element.tagName)
+      copy.style.visibility = "hidden";
+  }
+};
+
+const pathFromBody = (element: Element) => {
+  const path: number[] = [];
+  for (
+    let current: Element = element;
+    current.parentElement && current !== document.body;
+    current = current.parentElement
+  )
+    path.unshift(
+      Array.prototype.indexOf.call(current.parentElement.children, current),
+    );
+  return path;
+};
+
+/**
+ * A copy of the page as it is now, offset (when shown) by a margin, not a transform: a
  * transform would move the copy's fixed elements (the nav, the dock) away
  * from where the real ones are.
  */
 const pageCopy = () => {
   const page = document.createElement("div");
-  page.style.marginTop = `${-window.scrollY}px`;
+  page.dataset.pageCopy = "";
   for (const child of Array.from(document.body.children)) {
-    if (child instanceof HTMLScriptElement) continue;
-    page.append(child.cloneNode(true));
+    // Scripts stay out, but hold their place, so the copy's tree lines up
+    page.append(
+      child instanceof HTMLScriptElement
+        ? document.createElement("template")
+        : child.cloneNode(true),
+    );
   }
-  // The real toggle shows above the blob, so the copy's would only peek out
-  for (const element of Array.from(
-    page.querySelectorAll<HTMLElement>("[data-previewing]"),
-  )) {
-    element.style.visibility = "hidden";
-  }
+  // Never shown, and big: the space scene's sources are most of the page
+  for (const element of Array.from(page.querySelectorAll("[data-lens-skip]")))
+    element.replaceChildren();
   // ids stay unique on the page; the copy is only looked at. Its SVG
   // gradients, clips and masks get names of their own, and its references to
   // them follow: the originals may not be drawn (e.g. another theme's scene
@@ -207,7 +362,12 @@ const pageCopy = () => {
       element.removeAttribute("id");
     }
   }
-  for (const element of Array.from(page.querySelectorAll("svg *"))) {
+  if (renamed.size === 0) return page;
+  // Only the attributes that can point at one
+  const referrers = page.querySelectorAll(
+    REFERENCE_ATTRIBUTES.map((name) => `svg [${name}*="#"]`).join(", "),
+  );
+  for (const element of Array.from(referrers)) {
     for (const { name, value } of Array.from(element.attributes)) {
       if (!value.includes("#")) continue;
       const updated = value.replace(
@@ -223,6 +383,21 @@ const pageCopy = () => {
   }
   return page;
 };
+
+/** Where an SVG element can refer to another by id */
+const REFERENCE_ATTRIBUTES = [
+  "fill",
+  "stroke",
+  "filter",
+  "mask",
+  "clip-path",
+  "marker-start",
+  "marker-mid",
+  "marker-end",
+  "style",
+  "href",
+  "xlink\\:href",
+];
 
 const POINTS = 6;
 /** How much it has to grow, in px, before it fully follows the cursor */

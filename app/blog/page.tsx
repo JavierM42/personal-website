@@ -4,8 +4,14 @@ import { posts } from "../../components/home/blog_posts/posts";
 import { ListPage } from "../../components/ListPage";
 
 export const metadata: Metadata = {
-  title: "Blog | Javier Morales",
+  title: "Blog",
   description: "Posts about CSS, React, Tailwind and how I work.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    url: "/blog",
+    siteName: "Javier Morales",
+    images: "/opengraph-image",
+  },
 };
 
 export default function Page() {

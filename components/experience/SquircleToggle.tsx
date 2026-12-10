@@ -1,5 +1,6 @@
 import classNames from "classnames";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useDockTransition } from "./useDockTransition";
 import { ButtonHTMLAttributes, FC, MouseEvent, ReactNode, Ref } from "react";
 import { ColorScheme } from "../useColorScheme";
 
@@ -20,6 +21,8 @@ export type SquircleToggleProps = {
   size: "large" | "small";
   /** Animates the squircle between its large and small spots */
   layoutId?: string;
+  /** Where it sets off in the line moving between them, see useDockTransition */
+  dockOrder?: number;
   /** Invisible, keeping its space */
   isPlaceholder?: boolean;
   ref?: Ref<HTMLButtonElement>;
@@ -37,6 +40,7 @@ export const SquircleToggle: FC<SquircleToggleProps> = ({
   onToggle,
   size,
   layoutId,
+  dockOrder,
   isPlaceholder = false,
   ref,
   tooltip: _tooltip,
@@ -44,9 +48,7 @@ export const SquircleToggle: FC<SquircleToggleProps> = ({
 }) => {
   const isDisabled = !onToggle;
   const isSmall = size === "small";
-  const transition = useReducedMotion()
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 400, damping: 35 };
+  const transition = useDockTransition(dockOrder);
 
   return (
     <button
@@ -61,6 +63,8 @@ export const SquircleToggle: FC<SquircleToggleProps> = ({
       aria-hidden={isPlaceholder || undefined}
       // The preview's copy of the page hides this toggle: the real one is on top
       data-previewing={isPreviewing || undefined}
+      // Its hover states don't make a preview made ahead stale (PreviewLens)
+      data-lens-source
       tabIndex={isPlaceholder ? -1 : undefined}
       onClick={onToggle}
       className={classNames(

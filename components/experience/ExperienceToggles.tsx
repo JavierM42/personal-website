@@ -138,11 +138,12 @@ export const ExperienceToggles: FC<Props> = ({
   return (
     <>
       {!alwaysInNav && (
-        <div className="flex flex-wrap justify-center gap-6 mt-6 sm:gap-10">
-          {toggles.map(({ id, tooltip: _tooltip, ...toggle }) => (
+        <div className="flex flex-wrap justify-center gap-3 min-[375px]:gap-6 mt-6 sm:gap-10">
+          {toggles.map(({ id, tooltip: _tooltip, ...toggle }, index) => (
             <SquircleToggle
               key={id}
               {...toggle}
+              dockOrder={toggles.length - index}
               size="large"
               // While in the nav bar, keep the space so the page doesn't jump
               layoutId={isInNav ? undefined : id}
@@ -150,6 +151,7 @@ export const ExperienceToggles: FC<Props> = ({
             />
           ))}
           <ThemePicker
+            dockOrder={0}
             size="large"
             layoutId={isInNav ? undefined : "theme"}
             isPlaceholder={isInNav}
@@ -160,12 +162,17 @@ export const ExperienceToggles: FC<Props> = ({
         navSlot &&
         createPortal(
           <div className="flex items-center gap-2">
-            {toggles.map(({ id, tooltip, ...toggle }) => (
+            {toggles.map(({ id, tooltip, ...toggle }, index) => (
               <WithTooltip key={id} text={tooltip} placement="bottom">
-                <SquircleToggle {...toggle} size="small" layoutId={id} />
+                <SquircleToggle
+                  {...toggle}
+                  size="small"
+                  layoutId={id}
+                  dockOrder={toggles.length - index}
+                />
               </WithTooltip>
             ))}
-            <ThemePicker size="small" layoutId="theme" />
+            <ThemePicker size="small" layoutId="theme" dockOrder={0} />
           </div>,
           navSlot,
         )}

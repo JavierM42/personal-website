@@ -2353,6 +2353,12 @@ export const SpaceScene: FC = () => {
       schemes.light.remove();
       schemes.dark.remove();
       setImages(made);
+      // Decoded now, so the theme's first showing doesn't stall on them
+      for (const url of urls) {
+        const image = new Image();
+        image.src = url;
+        image.decode().catch(() => {});
+      }
     };
     // Safari has no requestIdleCallback
     const isIdleCallback = "requestIdleCallback" in window;
@@ -2947,7 +2953,10 @@ export const SpaceScene: FC = () => {
   return (
     <>
       {layers}
-      <div hidden>{sources}</div>
+      {/* Never shown, so previews leave it out of their copy (PreviewLens) */}
+      <div hidden data-lens-skip>
+        {sources}
+      </div>
     </>
   );
 };

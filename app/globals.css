@@ -14,10 +14,25 @@
  * e.g. the color scheme toggle previewing light mode */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
+:root {
+  --surface: var(--color-white);
+}
+.dark {
+  --surface: var(--color-neutral-900);
+}
+.theme-space {
+  --surface: #241634;
+}
+.theme-space.dark {
+  --surface: #150c22;
+}
+
 /* Keep v3 behavior: hover styles also apply on touch devices */
 @custom-variant hover (&:hover);
 
 @theme {
+  /* The old site's panel color, still used by the blog posts' slides */
+  --color-surface: var(--surface);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --shadow-lg:
@@ -382,6 +397,50 @@ body.theme-blueprint,
   }
 }
 
+/*
+ * The nav bar as a drawing's border strip: ruled off with a double line,
+ * the site's name lettered by hand, the links in small capitals like a
+ * drawing's notes
+ */
+.theme-blueprint .site-nav {
+  border-bottom-color: var(--color-neutral-500);
+  background: color-mix(in srgb, var(--color-neutral-50) 88%, transparent);
+}
+
+.theme-blueprint.dark .site-nav {
+  background: color-mix(in srgb, var(--color-neutral-950) 88%, transparent);
+}
+
+.theme-blueprint .site-nav::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -4px;
+  border-bottom: 1px solid var(--color-neutral-400);
+  pointer-events: none;
+}
+
+.theme-blueprint .site-nav-brand {
+  font-family: var(--font-architect), var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.theme-blueprint
+  .site-nav-links
+  > :not(:has(.site-nav-brand), .nav-menu-button, .nav-drawer) {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.theme-blueprint .site-nav-links a:hover {
+  text-decoration: underline dashed 1px;
+  text-underline-offset: 5px;
+}
+
 /* Drafted, not molded: straight corners, chamfered toggles, no shadows */
 .theme-blueprint * {
   box-shadow: none;
@@ -584,36 +643,36 @@ body.theme-blueprint,
 /*
  * The rest of the name card's title, revealed on hover: an "&" after
  * "Software Engineer", then a line wiped in under it (see
- * components/home/hero/IdentityCard.tsx). Without hover, it just shows.
+ * components/home/hero/IdentityCard.tsx). Without hover, a first tap shows it.
  */
-@media (hover: hover) {
-  .identity-aside {
-    display: inline-block;
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-    transition:
-      clip-path 0.25s ease-in,
-      opacity 0.2s;
-  }
-
-  .group:is(:hover, :focus-within, .identity-pinned) .identity-aside {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-    transition:
-      clip-path 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-      opacity 0.15s;
-  }
-
-  /* The line after the "&" */
-  .group:is(:hover, :focus-within, .identity-pinned)
-    .identity-aside:last-child {
-    transition-delay: 0.1s;
-  }
+.identity-aside {
+  display: inline-block;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transition:
+    clip-path 0.25s ease-in,
+    opacity 0.2s;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: reduce) {
+.group:is(:hover, :focus-within, .identity-pinned, .identity-revealed)
+  .identity-aside {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transition:
+    clip-path 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.15s;
+}
+
+/* The line after the "&" */
+.group:is(:hover, :focus-within, .identity-pinned, .identity-revealed)
+  .identity-aside:last-child {
+  transition-delay: 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
   .identity-aside,
-  .group:is(:hover, :focus-within, .identity-pinned) .identity-aside {
+  .group:is(:hover, :focus-within, .identity-pinned, .identity-revealed)
+    .identity-aside {
     transition: none;
   }
 }
@@ -1227,6 +1286,250 @@ body.theme-space,
   background: var(--space-glass-thin);
 }
 
+/*
+ * A role's details on a phone, in a sheet up from the bottom (see
+ * components/home/work/WorkExperience.tsx), in each theme's panel colors
+ */
+.journey-sheet {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--surface);
+  color: var(--color-neutral-900);
+  box-shadow: 0 -10px 40px rgb(0 0 0 / 0.25);
+}
+
+.dark .journey-sheet {
+  color: var(--color-neutral-100);
+}
+
+.journey-sheet[open] {
+  animation: sheet-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.journey-sheet::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  animation: sheet-backdrop 0.35s ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes sheet-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-sheet[open],
+  .journey-sheet::backdrop {
+    animation: none;
+  }
+}
+
+/* The page stays put under an open sheet */
+html:has(.journey-sheet[open]) {
+  overflow: hidden;
+}
+
+.theme-space .journey-sheet {
+  background:
+    var(--space-glass), color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: var(--space-glass-filter);
+  backdrop-filter: var(--space-glass-filter);
+  box-shadow:
+    inset 0 1px 0 var(--space-rim),
+    0 -10px 40px rgb(0 0 0 / 0.4);
+}
+
+.theme-blueprint .journey-sheet {
+  border-radius: 0;
+  border-top: 1px solid var(--color-neutral-500);
+}
+
+/*
+ * The phone's menu (components/nav/NavMenu.tsx): a panel that slides in
+ * from the left over a dimmed page, its links following in turn
+ */
+.nav-drawer {
+  inset: 0 auto 0 0;
+  width: min(20rem, 85vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 1.25rem 1.25rem 0;
+  background: var(--color-neutral-50);
+  box-shadow: 12px 0 40px rgb(0 0 0 / 0.18);
+  translate: -100% 0;
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.dark .nav-drawer {
+  background: var(--color-neutral-950);
+  box-shadow: 12px 0 40px rgb(0 0 0 / 0.5);
+}
+
+.nav-drawer[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .nav-drawer[open] {
+    translate: -100% 0;
+  }
+}
+
+.nav-drawer::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background 0.35s,
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.nav-drawer[open]::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+@starting-style {
+  .nav-drawer[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+.nav-drawer[open] .nav-drawer-item {
+  animation: nav-drawer-item 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.08s + var(--index) * 0.04s);
+}
+
+@keyframes nav-drawer-item {
+  from {
+    opacity: 0;
+    translate: -12px 0;
+  }
+}
+
+.nav-drawer-item + .nav-drawer-item {
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.dark .nav-drawer-item + .nav-drawer-item {
+  border-color: var(--color-neutral-800);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer,
+  .nav-drawer::backdrop {
+    transition: none;
+  }
+
+  .nav-drawer[open] .nav-drawer-item {
+    animation: none;
+  }
+}
+
+html:has(.nav-drawer[open]) {
+  overflow: hidden;
+}
+
+/* Space: the bar's glass, with its sunset rim down the edge */
+.theme-space .nav-drawer {
+  background: var(--space-glass), var(--surface);
+  box-shadow:
+    inset -1px 0 0 var(--space-rim),
+    12px 0 50px rgb(0 0 0 / 0.45);
+}
+
+.theme-space .nav-drawer-brand,
+.theme-space .nav-drawer-link {
+  font-family: var(--font-space);
+  letter-spacing: 0.02em;
+}
+
+.theme-space .nav-drawer-brand {
+  background: var(--space-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.theme-space .nav-drawer-item + .nav-drawer-item {
+  border-color: var(--space-rim-faint);
+}
+
+.theme-space .nav-drawer-email {
+  background: var(--space-title);
+  color: var(--color-white);
+}
+
+/* Blueprint: a drafted sheet, square, ruled off, in drafting caps */
+.theme-blueprint .nav-drawer {
+  border-radius: 0;
+  border-right: 1px solid var(--color-neutral-500);
+  box-shadow: none;
+}
+
+.theme-blueprint .nav-drawer-email {
+  border-radius: 0;
+  border: 1px solid var(--color-neutral-500);
+}
+
+.theme-blueprint .nav-drawer-brand {
+  font-family: var(--font-architect);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.theme-blueprint .nav-drawer-link {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.theme-blueprint .nav-drawer-item + .nav-drawer-item {
+  border-top-style: dashed;
+  border-color: var(--color-neutral-500);
+}
+
+/* A see-through slide has no card to cast a shadow over the scene */
+.theme-space .slide-transparent {
+  box-shadow: none;
+}
+
+/* The nav's picker opens over the page's content: a firmer glass to read on */
+.theme-space .squircle-wide.picker-compact {
+  background:
+    var(--space-glass), color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.theme-space .theme-name-chip {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: inset 0 1px 0 var(--space-rim-faint);
+}
+
+.theme-blueprint .theme-name-chip {
+  border-radius: 0;
+}
+
 .theme-space .squircle-wide .squircle {
   background: transparent;
   -webkit-backdrop-filter: none;
@@ -1369,6 +1672,49 @@ body.theme-space,
   .theme-space .start-button::before {
     animation: none;
   }
+}
+
+/*
+ * The nav bar as a strip of the cards' glass, edged underneath with a thin
+ * line in the sunset's colors, the site's name in the space-age face, and
+ * links that glow on hover
+ */
+.theme-space .site-nav {
+  border-bottom-color: transparent;
+  background: var(--space-glass-thin);
+  -webkit-backdrop-filter: var(--space-glass-filter);
+  backdrop-filter: var(--space-glass-filter);
+}
+
+.theme-space .site-nav::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--space-title);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.theme-space .site-nav-brand {
+  background: var(--space-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-space);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.theme-space .site-nav-links a {
+  transition:
+    color 0.2s,
+    text-shadow 0.2s;
+}
+
+.theme-space .site-nav-links a:hover {
+  text-shadow: 0 0 12px var(--space-aura);
 }
 
 /* Headings in a space-age face; the headline in the sunset's colors */
@@ -1536,6 +1882,29 @@ body.theme-space,
   padding: 2px 7px;
   background: color-mix(in srgb, var(--space-panel) 80%, transparent);
   pointer-events: none;
+}
+
+/* Down a phone's screen, beside the planet, on its roomier side */
+.orbit-label-side {
+  translate: 0 -50%;
+  margin: 0;
+}
+
+.orbit-label-right {
+  margin-left: 10px;
+  transform-origin: 0 50%;
+}
+
+.orbit-label-left {
+  margin-right: 10px;
+  transform-origin: 100% 50%;
+}
+
+/* There the details open in a sheet: the card would be empty */
+@media (max-width: 47.99rem) {
+  .theme-space .journey-card {
+    display: none;
+  }
 }
 
 .orbit-label-above {

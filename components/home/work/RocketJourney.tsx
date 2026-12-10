@@ -387,6 +387,14 @@ const Rocket: FC = () => (
 type Point = [number, number];
 
 type Layout = {
+  /**
+   * On a phone, the path runs down the screen instead, with the labels
+   * beside the planets; the picked one grows where it is (its details open
+   * in a sheet, see WorkExperience)
+   */
+  vertical: boolean;
+  /** Vertical, which side of its planet each label is on: -1 left, 1 right */
+  labelSide: number[];
   /** The width of the track: the container's, or more where it scrolls */
   width: number;
   /** Whether the track is wider than the room, and scrolls */
@@ -427,7 +435,49 @@ const MIN_TRACK = 680;
 const ROUTE_GAPS = [1, 1.3, 0.9, 1.25, 1.2, 0.85, 1.35, 1.1];
 const ROUTE_HEIGHTS = [0.62, 0.3, 0.04, 0.42, 0.9, 0.6, 0.16, 0.48, 0.06];
 
+/** Below Tailwind's md breakpoint, as the sheet in WorkExperience */
+const VERTICAL_BELOW = 768;
+/** How much bigger the picked planet is, on the vertical path */
+const VERTICAL_PICKED_SCALE = 1.35;
+
+/**
+ * Down the screen: the stops at irregular steps, swinging left and right
+ * of the middle (the same meander, turned), each label on its roomier side
+ */
+const verticalLayoutFor = (room: number): Layout => {
+  const planet = 46;
+  const top = planet;
+  const step = planet * 1.75;
+  let y = top;
+  const stops = Array.from({ length: STOPS }, (_, stop): Point => {
+    if (stop > 0) y += step * ROUTE_GAPS[(stop - 1) % ROUTE_GAPS.length];
+    const swing = ROUTE_HEIGHTS[stop % ROUTE_HEIGHTS.length];
+    return [room * (0.26 + 0.48 * swing), y];
+  });
+  const height = y + planet + 16;
+  return {
+    vertical: true,
+    labelSide: stops.map(([x]) => (x < room / 2 ? 1 : -1)),
+    width: room,
+    scrolls: false,
+    planet,
+    stops,
+    dropY: 0,
+    spread: 0,
+    entry: [stops[0][0] + room * 0.12, -24],
+    exit: [stops[STOPS - 1][0] - room * 0.1, height + 24],
+    labelAbove: stops.map(() => false),
+    labelLean: stops.map(() => 0),
+    offset: 0,
+    cardLeft: -Infinity,
+    cardRight: Infinity,
+    height,
+    overlap: 0,
+  };
+};
+
 const layoutFor = (room: number, left: number, viewport: number): Layout => {
+  if (viewport < VERTICAL_BELOW) return verticalLayoutFor(room);
   // Wider than the card, where the screen has room; scrolling where it hasn't
   const scrolls = room < MIN_TRACK;
   const width = scrolls
@@ -476,6 +526,8 @@ const layoutFor = (room: number, left: number, viewport: number): Layout => {
   const edge = scrolls ? 0 : left - offset;
   const far = scrolls ? width : viewport - (left - offset);
   return {
+    vertical: false,
+    labelSide: stops.map(() => 0),
     width,
     scrolls,
     planet,
@@ -554,6 +606,9 @@ const arrange = (layout: Layout, from: number, to: number, t: number) => {
       0,
     );
     const dip = dips[stop];
+    // Down the screen, the picked planet grows where it is
+    if (layout.vertical)
+      return { x, y, scale: 1 + (VERTICAL_PICKED_SCALE - 1) * dip, dip };
     return {
       // The picked planet comes down onto the card, wherever it was
       x:
@@ -645,6 +700,8 @@ const ORBIT_TILT = (-14 * Math.PI) / 180;
 type Props = {
   selectedIndex: number;
   onSelect: (index: number) => void;
+  /** A planet tapped or clicked, rather than reached with the arrow keys */
+  onPick: (index: number) => void;
   /** For the tabs' ids */
   idPrefix: string;
   /** The selected role's details, which the tabs control */
@@ -654,6 +711,7 @@ type Props = {
 export const RocketJourney: FC<Props> = ({
   selectedIndex,
   onSelect,
+  onPick,
   idPrefix,
   panelId,
 }) => {
@@ -665,7 +723,7 @@ export const RocketJourney: FC<Props> = ({
   const casingRef = useRef<SVGPathElement>(null);
   const flownRef = useRef<SVGPathElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [layout, setLayout] = useState(() => layoutFor(760, 0, 760));
+  const [layout, setLayout] = useState(() => layoutFor(760, 0, 1024));
   /** The flight under way: from one stop to another, `progress` of the way */
   const flightRef = useRef({
     from: flight.indexOf(selectedIndex),
@@ -855,22 +913,35 @@ export const RocketJourney: FC<Props> = ({
   const size = (stop: number) => layout.planet * sizeOf(stop);
 
   /** Labels go above the upper stops and below the lower, off the path */
-  const label = (children: ReactNode, stop: number, isSelected = false) => (
-    <span
-      style={{
-        ["--lean" as string]: isSelected ? 0 : layout.labelLean[stop],
-      }}
-      className={classNames(
-        "orbit-label absolute left-1/2 flex flex-col items-center whitespace-nowrap rounded-md",
-        isSelected && "orbit-label-selected",
-        isSelected || !layout.labelAbove[stop]
-          ? "top-full"
-          : "orbit-label-above bottom-full",
-      )}
-    >
-      {children}
-    </span>
-  );
+  const label = (children: ReactNode, stop: number, isSelected = false) =>
+    layout.vertical ? (
+      <span
+        className={classNames(
+          "orbit-label orbit-label-side absolute top-1/2 flex flex-col whitespace-nowrap rounded-md",
+          isSelected && "orbit-label-selected",
+          layout.labelSide[stop] > 0
+            ? "orbit-label-right left-full items-start"
+            : "orbit-label-left right-full items-end",
+        )}
+      >
+        {children}
+      </span>
+    ) : (
+      <span
+        style={{
+          ["--lean" as string]: isSelected ? 0 : layout.labelLean[stop],
+        }}
+        className={classNames(
+          "orbit-label absolute left-1/2 flex flex-col items-center whitespace-nowrap rounded-md",
+          isSelected && "orbit-label-selected",
+          isSelected || !layout.labelAbove[stop]
+            ? "top-full"
+            : "orbit-label-above bottom-full",
+        )}
+      >
+        {children}
+      </span>
+    );
 
   const dates = (text: string) => (
     <span className="orbit-dates font-mono text-[0.625rem] leading-tight">
@@ -909,7 +980,7 @@ export const RocketJourney: FC<Props> = ({
           <div
             role="tablist"
             aria-label="Roles"
-            aria-orientation="horizontal"
+            aria-orientation={layout.vertical ? "vertical" : "horizontal"}
             onKeyDown={onKeyDown}
           >
             {flight.map((index, stop) => {
@@ -928,7 +999,7 @@ export const RocketJourney: FC<Props> = ({
                   aria-selected={isSelected}
                   aria-controls={panelId}
                   tabIndex={isSelected ? 0 : -1}
-                  onClick={() => onSelect(index)}
+                  onClick={() => onPick(index)}
                   className="orbit-body absolute top-0 left-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
                   style={{ width: size(stop), height: size(stop) }}
                 >

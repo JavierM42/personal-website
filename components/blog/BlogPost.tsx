@@ -24,12 +24,10 @@ type Props = {
 };
 
 const BlogPost = forwardRef<HTMLDivElement, Props>(
-  (
-    { title, children, handle },
-    forwardedRef
-  ) => {
+  ({ title, children, handle }, forwardedRef) => {
     const localRef = useRef<HTMLDivElement>(null);
-    const ref: RefObject<HTMLDivElement | null> = (forwardedRef as any) || localRef;
+    const ref: RefObject<HTMLDivElement | null> =
+      (forwardedRef as any) || localRef;
 
     const { height: windowHeight } = useWindowSize();
 
@@ -43,7 +41,7 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
           });
         },
       }),
-      [windowHeight]
+      [windowHeight],
     );
 
     useEffect(() => {
@@ -56,21 +54,21 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
         "theme",
         document.body.classList.contains("dark")
           ? "github-dark"
-          : "github-light"
+          : "github-light",
       );
       script.setAttribute("crossorigin", "anonymous");
       script.setAttribute("async", "");
 
-      const comments = document.getElementById("comments")!;
-      if (comments) {
-        comments.innerHTML = "";
-        comments.appendChild(script);
-      }
+      const comments = document.getElementById("comments");
+      // Once: the widget's script finds its place from itself, so one taken
+      // back out (as development's second run of effects would) breaks it
+      if (comments && !comments.hasChildNodes()) comments.appendChild(script);
     }, []);
 
     return (
       <>
         <Layout
+          hasTitleBlock={false}
           navbarContent={
             <>
               <ChevronRight className="-mx-6 scale-50 shrink-0" />
@@ -129,7 +127,7 @@ const BlogPost = forwardRef<HTMLDivElement, Props>(
         </Layout>
       </>
     );
-  }
+  },
 );
 
 export default BlogPost;

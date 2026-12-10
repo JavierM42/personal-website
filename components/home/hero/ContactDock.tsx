@@ -1,5 +1,9 @@
 import classNames from "classnames";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import {
+  dockTransitionAt,
+  useBaseDockTransition,
+} from "../../experience/useDockTransition";
 import { FC, ReactNode } from "react";
 import GitHubLogo from "../../../assets/github.svg";
 import LinkedInLogo from "../../../assets/linkedin.svg";
@@ -62,9 +66,7 @@ type Props = {
  * screen, the hero's own content.
  */
 export const ContactDock: FC<Props> = ({ isDocked }) => {
-  const transition = useReducedMotion()
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 400, damping: 35 };
+  const transition = useBaseDockTransition();
 
   return (
     <motion.nav
@@ -74,15 +76,20 @@ export const ContactDock: FC<Props> = ({ isDocked }) => {
       className={classNames(
         "fixed z-30 flex",
         isDocked
-          ? "bottom-4 left-4 flex-col gap-2"
+          ? // On a phone the corner is the content's: the contact section has them
+            "bottom-4 left-4 flex-col gap-2 max-sm:hidden"
           : "contact-footer bottom-5 inset-x-0 w-fit mx-auto items-center gap-1 p-1 rounded-full border border-neutral-200 bg-white/85 backdrop-blur-md shadow-sm dark:border-neutral-800 dark:bg-neutral-900/85",
       )}
     >
-      {links.map(({ id, label, href, icon, isExternal }) => {
+      {links.map(({ id, label, href, icon, isExternal }, index) => {
+        const linkTransition = dockTransitionAt(
+          transition,
+          links.length - 1 - index,
+        );
         const link = (
           <motion.a
             layoutId={`contact-${id}`}
-            transition={transition}
+            transition={linkTransition}
             href={href}
             {...(isExternal && { target: "_blank", rel: "noopener" })}
             aria-label={isDocked ? label : undefined}
@@ -90,12 +97,12 @@ export const ContactDock: FC<Props> = ({ isDocked }) => {
               "flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
               isDocked
                 ? "squircle w-10 h-10 border border-neutral-200 bg-white/80 backdrop-blur-sm text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/80 dark:text-neutral-300 dark:hover:bg-neutral-800"
-                : "h-9 px-3 rounded-full text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:text-neutral-100 dark:hover:bg-neutral-800/60",
+                : "h-9 px-2.5 min-[375px]:px-3 whitespace-nowrap rounded-full text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:text-neutral-100 dark:hover:bg-neutral-800/60",
             )}
           >
             <motion.span
               layoutId={`contact-${id}-icon`}
-              transition={transition}
+              transition={linkTransition}
               className="flex"
             >
               {icon}

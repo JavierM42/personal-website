@@ -15,12 +15,15 @@ import { ThemeIcon } from "../ThemeIcon";
 import { useColorScheme } from "../useColorScheme";
 import { Theme, themeNames, themes, useTheme } from "../useTheme";
 import WithTooltip from "../WithTooltip";
+import { useDockTransition } from "./useDockTransition";
 import { usePreviewLens } from "./usePreviewLens";
 
 type Props = {
   size: "large" | "small";
   /** Animates the squircle between its large and small spots */
   layoutId?: string;
+  /** Where it sets off in the line moving between them, see useDockTransition */
+  dockOrder?: number;
   /** Invisible, keeping its space */
   isPlaceholder?: boolean;
 };
@@ -40,7 +43,15 @@ type Layout = {
   option: number;
   /** Around the options and between them */
   padding: number;
+  /** Where the large picker's names go: right of it, or left where the window ends */
+  namesSide: "left" | "right";
+  /** The wrapper's width, to place names on the left from its right edge */
+  wrapperWidth: number;
 };
+
+/** Room the names take beside the options */
+const NAMES_ROOM = 90;
+const NAMES_GAP = 12;
 
 /**
  * The theme toggle: a squircle that, hovered or clicked, widens into a larger
@@ -50,12 +61,14 @@ type Layout = {
 export const ThemePicker: FC<Props> = ({
   size,
   layoutId,
+  dockOrder,
   isPlaceholder = false,
 }) => {
   const isSmall = size === "small";
   const { theme, setTheme } = useTheme();
   const { colorScheme } = useColorScheme();
   const shouldReduceMotion = useReducedMotion();
+  const dockTransition = useDockTransition(dockOrder);
   const transition = shouldReduceMotion
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 400, damping: 35 };
@@ -96,12 +109,15 @@ export const ThemePicker: FC<Props> = ({
     // taller, so the options are as big as the nav's other toggles
     const padding = isSmall ? 4 : 8;
     const option = isSmall ? rect.height : rect.height - 2 * padding;
-    const width = themes.length * option + (themes.length + 1) * padding;
-    const height = option + 2 * padding;
-    // Centered on the squircle, unless that would run off the window
-    const left = Math.min(
-      Math.max(rect.left + rect.width / 2 - width / 2, EDGE_MARGIN),
-      window.innerWidth - EDGE_MARGIN - width,
+    // A column of options
+    const width = option + 2 * padding;
+    const height = themes.length * option + (themes.length + 1) * padding;
+    // Centered on the squircle, unless that would run off the window (as
+    // the nav's would: it hangs down from the top)
+    const left = rect.left + rect.width / 2 - width / 2;
+    const top = Math.min(
+      Math.max(rect.top + rect.height / 2 - height / 2, EDGE_MARGIN),
+      window.innerHeight - EDGE_MARGIN - height,
     );
     setLayout({
       closed: {
@@ -112,12 +128,17 @@ export const ThemePicker: FC<Props> = ({
       },
       open: {
         left: left - outer.left,
-        top: rect.top + rect.height / 2 - height / 2 - outer.top,
+        top: top - outer.top,
         width,
         height,
       },
       option,
       padding,
+      namesSide:
+        left + width + NAMES_GAP + NAMES_ROOM > window.innerWidth - EDGE_MARGIN
+          ? "left"
+          : "right",
+      wrapperWidth: outer.width,
     });
   };
 
@@ -198,6 +219,8 @@ export const ThemePicker: FC<Props> = ({
       aria-hidden={isPlaceholder || undefined}
       // The preview's copy of the page hides the picker: the real one is on top
       data-previewing={isPreviewing || undefined}
+      // Its opening doesn't make a preview made ahead stale (PreviewLens)
+      data-lens-source
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") open();
       }}
@@ -234,7 +257,7 @@ export const ThemePicker: FC<Props> = ({
           <motion.span
             ref={squircleRef}
             layoutId={layoutId}
-            transition={transition}
+            transition={dockTransition}
             className={classNames(
               "squircle flex items-center justify-center",
               isSmall ? "w-9 h-9" : "w-20 h-20 sm:w-24 sm:h-24",
@@ -246,7 +269,7 @@ export const ThemePicker: FC<Props> = ({
           >
             <motion.span
               layoutId={layoutId && `${layoutId}-icon`}
-              transition={transition}
+              transition={dockTransition}
               className={classNames(
                 "flex items-center justify-center *:w-full *:h-full",
                 isSmall ? "w-5 h-5" : "w-10 h-10 sm:w-12 sm:h-12",
@@ -287,20 +310,24 @@ export const ThemePicker: FC<Props> = ({
             exit={layout.closed}
             transition={transition}
             style={
-              { "--squircle-height": `${layout.open.height}px` } as CSSProperties
+              {
+                // Its corners are sized by its short side
+                "--squircle-height": `${layout.open.width}px`,
+              } as CSSProperties
             }
             className={classNames(
               "squircle-wide absolute overflow-hidden shadow-lg",
+              isSmall && "picker-compact",
               "bg-white border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800",
             )}
           >
-            {/* Centered, so the options show from the middle out as it widens */}
+            {/* Centered, so the options show from the middle out as it grows */}
             <motion.div
               initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
               transition={transition}
-              className="absolute inset-0 flex items-center justify-center"
+              className="absolute inset-0 flex flex-col items-center justify-center"
               style={{ gap: layout.padding }}
             >
               {themes.map((option) => {
@@ -311,7 +338,7 @@ export const ThemePicker: FC<Props> = ({
                   <WithTooltip
                     key={option}
                     text={isSmall ? themeNames[option] : null}
-                    placement="bottom"
+                    placement="left"
                   >
                     <PlainButton
                       role="radio"
@@ -350,6 +377,52 @@ export const ThemePicker: FC<Props> = ({
                 );
               })}
             </motion.div>
+          </motion.div>
+        )}
+        {layout && !isSmall && (
+          // Large, each option's name beside it; small, a tooltip has it
+          <motion.div
+            key="names"
+            aria-hidden
+            initial={{
+              opacity: 0,
+              x: shouldReduceMotion ? 0 : layout.namesSide === "left" ? 6 : -6,
+            }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            transition={transition}
+            className={classNames(
+              "absolute flex flex-col pointer-events-none",
+              layout.namesSide === "left" && "items-end",
+            )}
+            style={{
+              ...(layout.namesSide === "left"
+                ? {
+                    right: layout.wrapperWidth - layout.open.left + NAMES_GAP,
+                  }
+                : { left: layout.open.left + layout.open.width + NAMES_GAP }),
+              top: layout.open.top + layout.padding,
+              gap: layout.padding,
+            }}
+          >
+            {themes.map((option) => (
+              <span
+                key={option}
+                style={{ height: layout.option }}
+                className={classNames(
+                  "flex items-center text-sm whitespace-nowrap transition-colors duration-200",
+                  option === hovered
+                    ? "text-neutral-900 dark:text-neutral-100"
+                    : "text-neutral-500 dark:text-neutral-400",
+                  option === theme && "font-medium",
+                )}
+              >
+                {/* On a chip, readable over whatever it lands on */}
+                <span className="theme-name-chip px-2 py-0.5 rounded-md bg-white/90 shadow-sm dark:bg-neutral-900/90">
+                  {themeNames[option]}
+                </span>
+              </span>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>

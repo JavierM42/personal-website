@@ -32,6 +32,27 @@ const applyTheme = (theme: Theme) => {
   }
 };
 
+/**
+ * The other themes' heading fonts, fetched when the browser has a moment, so
+ * a first switch (or preview) doesn't stall, or swap fonts, as they arrive
+ */
+let areFontsWarm = false;
+const warmThemeFonts = () => {
+  if (areFontsWarm) return;
+  areFontsWarm = true;
+  const load = () => {
+    const style = getComputedStyle(document.documentElement);
+    for (const variable of ["--font-space", "--font-architect"]) {
+      const family = style.getPropertyValue(variable).trim();
+      if (family) document.fonts.load(`1em ${family}`).catch(() => {});
+    }
+  };
+  // Safari has no requestIdleCallback
+  if (typeof window.requestIdleCallback === "function")
+    requestIdleCallback(load, { timeout: 4000 });
+  else window.setTimeout(load, 1500);
+};
+
 type SwitchOptions = {
   /** Where the next theme grows from */
   origin?: RevealOrigin;
@@ -43,6 +64,7 @@ export const useTheme = () => {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useEffect(() => applyTheme(theme), [theme]);
+  useEffect(warmThemeFonts, []);
 
   const setTheme = useCallback(
     (theme: Theme, { origin, onSwitch }: SwitchOptions = {}) =>

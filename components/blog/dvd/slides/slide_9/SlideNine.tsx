@@ -60,7 +60,7 @@ export default function SlideNine({
               alt="Javi"
               width="64"
               height="64"
-              className="rounded-full"
+              className="w-full h-full rounded-full"
             />
           </div>
         </div>
@@ -80,7 +80,7 @@ export default function SlideNine({
               alt="Javi"
               width="64"
               height="64"
-              className="w-16 h-16 rounded-full"
+              className="w-full h-full rounded-full"
             />
           </div>
         </div>

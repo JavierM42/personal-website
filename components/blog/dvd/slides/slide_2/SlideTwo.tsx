@@ -53,7 +53,7 @@ export default function SlideTwo({
               alt="Javi"
               width="64"
               height="64"
-              className="w-16 h-16 rounded-full"
+              className="w-full h-full rounded-full"
             />
           </div>
         </div>

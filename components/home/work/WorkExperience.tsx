@@ -5,6 +5,9 @@ import { shortDates, spans } from "./dates";
 import { RocketJourney } from "./RocketJourney";
 import { roles } from "./roles";
 
+/** Where the details open in a sheet instead (Tailwind's md breakpoint) */
+const SMALL_SCREEN = "(max-width: 47.99rem)";
+
 const Tag: FC<{ children: string }> = ({ children }) => (
   <li className="px-2.5 py-0.5 text-sm rounded-full bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
     {children}
@@ -232,6 +235,20 @@ export const WorkExperience: FC = () => {
     select(next);
   };
 
+  /**
+   * Picking a role on the timeline. Stacked on a phone, the details are
+   * below the timeline, maybe off screen: they're brought up to be read.
+   */
+  /**
+   * Picking a role. On a phone the details don't fit beside the timeline,
+   * and below it they're out of sight: they open in a sheet over it.
+   */
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pick = (index: number) => {
+    setSelectedIndex(index);
+    if (window.matchMedia(SMALL_SCREEN).matches) dialogRef.current?.showModal();
+  };
+
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const hoverProps = (index: number) => ({
     onMouseEnter: () => setHoveredIndex(index),
@@ -245,7 +262,7 @@ export const WorkExperience: FC = () => {
       <div
         key={roles[index].company}
         aria-hidden
-        onClick={() => setSelectedIndex(index)}
+        onClick={() => pick(index)}
         {...hoverProps(index)}
         // The blueprint theme hatches the bars that aren't selected
         data-selected={isSelected || undefined}
@@ -278,7 +295,7 @@ export const WorkExperience: FC = () => {
         aria-selected={isSelected}
         aria-controls={panelId}
         tabIndex={isSelected ? 0 : -1}
-        onClick={() => setSelectedIndex(index)}
+        onClick={() => pick(index)}
         {...hoverProps(index)}
         className={classNames(
           "absolute right-0 block text-left transition-colors focus-visible:outline-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
@@ -317,11 +334,59 @@ export const WorkExperience: FC = () => {
   const { company, website, via, summary, description, highlights, stack } =
     roles[selectedIndex];
 
+  const details = (headingId?: string) => (
+    <>
+      {/* The selector already names the role: the title links its website instead */}
+      <h3
+        id={headingId}
+        className="m-0 text-2xl font-semibold tracking-tight leading-snug"
+      >
+        {website ? (
+          <a
+            href={website.href}
+            target="_blank"
+            rel="noopener"
+            className="underline decoration-neutral-300 underline-offset-4 hover:decoration-current dark:decoration-neutral-700"
+          >
+            {website.label}
+            <span aria-hidden className="ml-1 text-neutral-400">
+              ↗
+            </span>
+          </a>
+        ) : (
+          company
+        )}
+      </h3>
+      <p className="m-0 mt-1 text-neutral-500 dark:text-neutral-400">
+        {summary}
+        {via && ` · via ${via}`}
+      </p>
+      <p className="mt-5 mb-0 text-lg leading-relaxed text-neutral-700 dark:text-neutral-300">
+        {description}
+      </p>
+      {highlights.length > 0 && (
+        <ul className="pl-5 mt-4 mb-0 space-y-2 text-lg leading-relaxed list-disc text-neutral-700 marker:text-neutral-400 dark:text-neutral-300 dark:marker:text-neutral-600">
+          {highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
+      )}
+      {stack.length > 0 && (
+        <ul aria-label="Stack" className="flex flex-wrap gap-2 mt-6">
+          {stack.map((tech) => (
+            <Tag key={tech}>{tech}</Tag>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+
   return (
     <Section id="work-experience" heading="Work experience">
       <RocketJourney
         selectedIndex={selectedIndex}
         onSelect={setSelectedIndex}
+        onPick={pick}
         idPrefix={`${id}-journey`}
         panelId={panelId}
       />
@@ -371,49 +436,45 @@ export const WorkExperience: FC = () => {
           aria-labelledby={tabId(selectedIndex)}
           tabIndex={0}
           key={selectedIndex}
-          className="journey-details rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
+          className="journey-details max-md:hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100"
         >
-          {/* The selector already names the role: the title links its website instead */}
-          <h3 className="m-0 text-2xl font-semibold tracking-tight leading-snug">
-            {website ? (
-              <a
-                href={website.href}
-                target="_blank"
-                rel="noopener"
-                className="underline decoration-neutral-300 underline-offset-4 hover:decoration-current dark:decoration-neutral-700"
-              >
-                {website.label}
-                <span aria-hidden className="ml-1 text-neutral-400">
-                  ↗
-                </span>
-              </a>
-            ) : (
-              company
-            )}
-          </h3>
-          <p className="m-0 mt-1 text-neutral-500 dark:text-neutral-400">
-            {summary}
-            {via && ` · via ${via}`}
-          </p>
-          <p className="mt-5 mb-0 text-lg leading-relaxed text-neutral-700 dark:text-neutral-300">
-            {description}
-          </p>
-          {highlights.length > 0 && (
-            <ul className="pl-5 mt-4 mb-0 space-y-2 text-lg leading-relaxed list-disc text-neutral-700 marker:text-neutral-400 dark:text-neutral-300 dark:marker:text-neutral-600">
-              {highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
-              ))}
-            </ul>
-          )}
-          {stack.length > 0 && (
-            <ul aria-label="Stack" className="flex flex-wrap gap-2 mt-6">
-              {stack.map((tech) => (
-                <Tag key={tech}>{tech}</Tag>
-              ))}
-            </ul>
-          )}
+          {details()}
         </div>
       </div>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={`${id}-sheet-heading`}
+        // A tap on the backdrop, outside the sheet's content, closes it
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="journey-sheet md:hidden"
+      >
+        <div className="relative px-6 pt-8 pb-10">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => dialogRef.current?.close()}
+            className="journey-sheet-close absolute top-3 right-3 flex items-center justify-center w-9 h-9 rounded-full text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+          <p className="m-0 mb-1 font-mono text-xs text-neutral-500">
+            {company} · {shortDates(roles[selectedIndex].dates)}
+          </p>
+          {details(`${id}-sheet-heading`)}
+        </div>
+      </dialog>
     </Section>
   );
 };
