@@ -698,6 +698,16 @@ body.theme-blueprint,
   --space-star: rgb(255 255 255);
   --space-star-glow: rgb(255 240 230 / 0.45);
   --space-stars-around: 0.6;
+  --space-letters: linear-gradient(
+    176deg,
+    rgb(255 255 255 / 0.5) 0 30%,
+    rgb(255 226 240 / 0.16) 52%,
+    rgb(255 255 255 / 0.06) 53%,
+    rgb(255 236 246 / 0.3)
+  );
+  --space-letters-rim: rgb(255 255 255 / 0.9);
+  --space-letters-edge: rgb(110 30 85 / 0.75);
+  --space-letters-shadow: rgb(80 20 70 / 0.5);
   --space-glass-thin: linear-gradient(
     160deg,
     rgb(255 255 255 / 0.4),
@@ -777,6 +787,16 @@ body.theme-blueprint,
   --space-star: rgb(255 255 255);
   --space-star-glow: rgb(200 210 255 / 0.4);
   --space-stars-around: 0.7;
+  --space-letters: linear-gradient(
+    176deg,
+    rgb(255 240 250 / 0.45) 0 30%,
+    rgb(200 170 255 / 0.14) 52%,
+    rgb(160 130 255 / 0.05) 53%,
+    rgb(220 200 255 / 0.26)
+  );
+  --space-letters-rim: rgb(255 225 240 / 0.75);
+  --space-letters-edge: rgb(20 0 40 / 0.7);
+  --space-letters-shadow: rgb(150 110 255 / 0.45);
   --space-glass-thin: linear-gradient(
     160deg,
     rgb(46 26 70 / 0.38),
@@ -1296,37 +1316,34 @@ body.theme-space,
   font-size: 1.05em;
 }
 
-/* Section headings on a strip of glass, numbered like a ship's decks */
-.theme-space main {
-  counter-reset: sector;
-}
-
+/*
+ * Section headings in letters of glass: the panels are glass slabs, so
+ * these are glass shapes for a change. A clear fill catching the light
+ * over a horizon line, a bright rim, and a shadow to lift them off the sky.
+ */
 .theme-space .section-heading {
   width: fit-content;
   align-items: baseline;
   gap: 1rem;
-  padding: 0.65rem 1.4rem;
-  border: 1px solid transparent;
-  border-radius: 0.9rem;
-  background:
-    linear-gradient(var(--space-panel), var(--space-panel)) padding-box,
-    var(--space-edge) border-box;
-  box-shadow: var(--space-shadow);
+  background: var(--space-letters);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--space-letters-rim);
+  filter: drop-shadow(0 0 1px var(--space-letters-edge))
+    drop-shadow(0 1px 0 var(--space-letters-edge))
+    drop-shadow(0 8px 18px var(--space-letters-shadow));
   font-family: var(--font-space);
-  font-size: clamp(1.1rem, 3vw, 1.5rem);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: clamp(1.9rem, 5.5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
-.theme-space .section-heading::before {
-  counter-increment: sector;
-  content: counter(sector, decimal-leading-zero);
-  font-family: var(--font-mono);
-  font-size: 0.6em;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  color: var(--color-neutral-500);
+/* No numbers, before or after: those are the blueprint's */
+.theme-space .section-heading > span {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
