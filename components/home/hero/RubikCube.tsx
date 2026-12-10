@@ -1,19 +1,16 @@
 import { useMergeRefs } from "@floating-ui/react";
-import {
-  LegacyAnimationControls,
-  motion,
-  useAnimation,
-  useReducedMotion,
-} from "framer-motion";
+import { animate, useReducedMotion } from "framer-motion";
 import { FC, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useSwipeable } from "react-swipeable";
 
 /*
  * The Rubik's cube from the old site's hero (see
  * no-ai/components/home/hero/RubikCube.tsx), small enough to stand in for my
  * photo on the name card: its front face, solving itself as it comes in,
- * then turned with the buttons round it or by swiping, in 2D transforms on SVG paths. The moves and their
- * animations are the old cube's; its white tiles are cut from my photo.
+ * then turned with the buttons round it or by swiping, in 2D transforms on
+ * SVG paths. The moves are the old cube's, its turns redrawn to look like a
+ * cube turning; its white tiles are cut from my photo.
  */
 
 type CubeState = Record<Face, Record<Tile, FaceColor>>;
@@ -207,171 +204,27 @@ const tilePath: (tile: Tile) => string = (tile) => {
   }a${topLeftRadius} ${topLeftRadius} 0 0 1 ${topLeftRadius} ${-topLeftRadius}z`;
 };
 
-const HALF_TURN_SCALE = 0.70716;
-const HT_HALF_TILE = 7.071; // size of half a tile in a half turn movement
-const HALF_TURNS: Record<
-  Tile,
-  Record<Direction, { x?: string; y?: string }>
-> = {
-  topLeft: {
-    up: { y: `${-tileOffsetFromCenter("topLeft").y - 5 * HT_HALF_TILE}px` },
-    down: { y: `${-tileOffsetFromCenter("topLeft").y + HT_HALF_TILE}px` },
-    left: { x: `${-tileOffsetFromCenter("topLeft").x - 5 * HT_HALF_TILE}px` },
-    right: { x: `${-tileOffsetFromCenter("topLeft").x + HT_HALF_TILE}px` },
-  },
-  topCenter: {
-    up: { y: `${-tileOffsetFromCenter("topCenter").y - 5 * HT_HALF_TILE}px` },
-    down: { y: `${-tileOffsetFromCenter("topCenter").y + HT_HALF_TILE}px` },
-    left: { x: `${-tileOffsetFromCenter("topCenter").x - 3 * HT_HALF_TILE}px` },
-    right: {
-      x: `${-tileOffsetFromCenter("topCenter").x + 3 * HT_HALF_TILE}px`,
-    },
-  },
-  topRight: {
-    up: { y: `${-tileOffsetFromCenter("topRight").y - 5 * HT_HALF_TILE}px` },
-    down: { y: `${-tileOffsetFromCenter("topRight").y + HT_HALF_TILE}px` },
-    left: { x: `${-tileOffsetFromCenter("topRight").x - HT_HALF_TILE}px` },
-    right: { x: `${-tileOffsetFromCenter("topRight").x + 5 * HT_HALF_TILE}px` },
-  },
-  centerLeft: {
-    up: { y: `${-3 * HT_HALF_TILE}px` },
-    down: { y: `${3 * HT_HALF_TILE}px` },
-    left: {
-      x: `${-tileOffsetFromCenter("centerLeft").x - 5 * HT_HALF_TILE}px`,
-    },
-    right: { x: `${-tileOffsetFromCenter("centerLeft").x + HT_HALF_TILE}px` },
-  },
-  centerCenter: {
-    up: { y: `${-3 * HT_HALF_TILE}px` },
-    down: { y: `${3 * HT_HALF_TILE}px` },
-    left: { x: `${-3 * HT_HALF_TILE}px` },
-    right: { x: `${3 * HT_HALF_TILE}px` },
-  },
-  centerRight: {
-    up: { y: `${-3 * HT_HALF_TILE}px` },
-    down: { y: `${3 * HT_HALF_TILE}px` },
-    left: { x: `${-tileOffsetFromCenter("centerRight").x - HT_HALF_TILE}px` },
-    right: {
-      x: `${-tileOffsetFromCenter("centerRight").x + 5 * HT_HALF_TILE}px`,
-    },
-  },
-  bottomLeft: {
-    up: { y: `${-tileOffsetFromCenter("bottomLeft").y - HT_HALF_TILE}px` },
-    down: {
-      y: `${-tileOffsetFromCenter("bottomLeft").y + 5 * HT_HALF_TILE}px`,
-    },
-    left: {
-      x: `${-tileOffsetFromCenter("bottomLeft").x - 5 * HT_HALF_TILE}px`,
-    },
-    right: { x: `${-tileOffsetFromCenter("bottomLeft").x + HT_HALF_TILE}px` },
-  },
-  bottomCenter: {
-    up: { y: `${-tileOffsetFromCenter("bottomCenter").y - HT_HALF_TILE}px` },
-    down: {
-      y: `${-tileOffsetFromCenter("bottomCenter").y + 5 * HT_HALF_TILE}px`,
-    },
-    left: {
-      x: `${-tileOffsetFromCenter("bottomCenter").x - 3 * HT_HALF_TILE}px`,
-    },
-    right: {
-      x: `${-tileOffsetFromCenter("bottomCenter").x + 3 * HT_HALF_TILE}px`,
-    },
-  },
-  bottomRight: {
-    up: { y: `${-tileOffsetFromCenter("bottomRight").y - HT_HALF_TILE}px` },
-    down: {
-      y: `${-tileOffsetFromCenter("bottomRight").y + 5 * HT_HALF_TILE}px`,
-    },
-    left: { x: `${-tileOffsetFromCenter("bottomRight").x - HT_HALF_TILE}px` },
-    right: {
-      x: `${-tileOffsetFromCenter("bottomRight").x + 5 * HT_HALF_TILE}px`,
-    },
-  },
-};
+/** Half the face's side: it's drawn from 20 to 80, round 50 */
+const HALF_SIDE = 30;
 
-const halfTurnScale: (direction: Direction) => {
-  scaleX?: number;
-  scaleY?: number;
-} = (direction) =>
-  ["up", "down"].includes(direction)
-    ? { scaleY: HALF_TURN_SCALE }
-    : { scaleX: HALF_TURN_SCALE };
-
-const halfTurnTransform: (
-  tile: Tile,
-  direction: Direction,
-) => { x?: string; y?: string; scaleX?: number; scaleY?: number } = (
-  tile,
-  direction,
+/**
+ * A turning layer, seen head on, as a cube turning by an angle: the face
+ * leaving, angle 0 to 90°, narrows to cos(angle) and slides off toward one
+ * side, and the one coming in widens to sin(angle) behind it, their edges
+ * always meeting. Gives each tile's move along the turn and its scale
+ * across it, from where it's drawn, scaling round its own middle.
+ */
+const turnStep = (
+  offset: number,
+  angle: number,
+  sign: 1 | -1,
+  isIncoming: boolean,
 ) => {
-  return { ...HALF_TURNS[tile][direction], ...halfTurnScale(direction) };
-};
-
-const fullTurnScale: (direction: Direction) => {
-  scaleX?: number;
-  scaleY?: number;
-} = (direction) =>
-  ["up", "down"].includes(direction) ? { scaleY: 0 } : { scaleX: 0 };
-
-const fullTurnTranslation: (
-  tile: Tile,
-  direction: Direction,
-) => { x?: string; y?: string } = (tile, direction) =>
-  ["up", "down"].includes(direction)
-    ? {
-        y: `${-tileOffsetFromCenter(tile).y + (direction == "up" ? -30 : 30)}px`,
-      }
-    : {
-        x: `${
-          -tileOffsetFromCenter(tile).x + (direction === "left" ? -30 : 30)
-        }px`,
-      };
-
-const fullTurnTransform: (
-  tile: Tile,
-  direction: Direction,
-) => { x?: string; y?: string; scaleX?: number; scaleY?: number } = (
-  tile,
-  direction,
-) => {
-  return {
-    ...fullTurnTranslation(tile, direction),
-    ...fullTurnScale(direction),
-  };
-};
-
-const TRANSIENT_GROUP_INITIAL_STATE: Record<Direction, any> = {
-  left: { x: "30px", y: "0px", scaleX: 0, scaleY: 1 },
-  right: { x: "-30px", y: "0px", scaleX: 0, scaleY: 1 },
-  up: { x: "0px", y: "50px", scaleX: 1, scaleY: 0 },
-  down: { x: "0px", y: "-10px", scaleX: 1, scaleY: 0 },
-};
-
-const TRANSIENT_GROUP_HALF_TURN: Record<Direction, any> = {
-  left: {
-    x: `${3 * HT_HALF_TILE}px`,
-    y: "0px",
-    scaleX: HALF_TURN_SCALE,
-    scaleY: 1,
-  },
-  right: {
-    x: `${-3 * HT_HALF_TILE}px`,
-    y: "0px",
-    scaleX: HALF_TURN_SCALE,
-    scaleY: 1,
-  },
-  up: {
-    x: "0px",
-    y: `${3 * HT_HALF_TILE}px`,
-    scaleX: 1,
-    scaleY: HALF_TURN_SCALE,
-  },
-  down: {
-    x: "0px",
-    y: `${10 - 3 * HT_HALF_TILE}px`,
-    scaleX: 1,
-    scaleY: HALF_TURN_SCALE,
-  },
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return isIncoming
+    ? { shift: -sign * HALF_SIDE * cos + offset * (sin - 1), scale: sin }
+    : { shift: sign * HALF_SIDE * sin + offset * (cos - 1), scale: cos };
 };
 
 const LAYER_TILES: Record<HorizontalLayer | VerticalLayer, [Tile, Tile, Tile]> =
@@ -559,27 +412,9 @@ type Props = {
 
 export const RubikCube: FC<Props> = ({ onSolved, onPlay }) => {
   const shouldReduceMotion = useReducedMotion();
-  const transientGroup = useAnimation();
-
-  const transientA = useRef<SVGPathElement>(null);
-  const transientB = useRef<SVGPathElement>(null);
-  const transientC = useRef<SVGPathElement>(null);
-
-  const CONTROLS: Record<Tile, LegacyAnimationControls> = {
-    topLeft: useAnimation(),
-    topCenter: useAnimation(),
-    topRight: useAnimation(),
-    centerLeft: useAnimation(),
-    centerCenter: useAnimation(),
-    centerRight: useAnimation(),
-    bottomLeft: useAnimation(),
-    bottomCenter: useAnimation(),
-    bottomRight: useAnimation(),
-  };
-
-  useEffect(() => {
-    transientGroup.set({ scaleY: 0 });
-  }, []);
+  // The tiles in place, and three for the layer's next face, turning in
+  const tileRefs = useRef<Partial<Record<Tile, SVGPathElement | null>>>({});
+  const incomingRefs = useRef<(SVGPathElement | null)[]>([]);
 
   const [isTurning, setIsTurning] = useState(false);
 
@@ -591,71 +426,53 @@ export const RubikCube: FC<Props> = ({ onSolved, onPlay }) => {
     setIsTurning(true);
     const direction = CARTESIAN_DIRECTIONS[layer][turnDirection];
     const tiles = LAYER_TILES[layer];
-
     const futureCubeState = getNewCubeState(layer, turnDirection);
+    const isHorizontal = direction === "left" || direction === "right";
+    const sign = direction === "right" || direction === "down" ? 1 : -1;
+    const axis = isHorizontal ? "X" : "Y";
+    const offsetOf = (tile: Tile) =>
+      isHorizontal
+        ? tileOffsetFromCenter(tile).x
+        : tileOffsetFromCenter(tile).y;
+
+    const leaving = tiles.map((tile) => tileRefs.current[tile]);
+    const incoming = incomingRefs.current;
+    const place = (
+      path: SVGPathElement | null | undefined,
+      step: { shift: number; scale: number },
+    ) => {
+      if (path)
+        path.style.transform = `translate${axis}(${step.shift}px) scale${axis}(${step.scale})`;
+    };
 
     if (!shouldReduceMotion) {
-      transientGroup.set(TRANSIENT_GROUP_INITIAL_STATE[direction]);
-      transientA.current?.setAttribute("d", tilePath(tiles[0]));
-      transientB.current?.setAttribute("d", tilePath(tiles[1]));
-      transientC.current?.setAttribute("d", tilePath(tiles[2]));
-
-      transientA.current?.removeAttribute("class");
-      transientB.current?.removeAttribute("class");
-      transientC.current?.removeAttribute("class");
-
-      transientA.current?.classList.add(
-        FACE_CLASSNAME[futureCubeState.front[tiles[0]]],
-      );
-      transientB.current?.classList.add(
-        FACE_CLASSNAME[futureCubeState.front[tiles[1]]],
-      );
-      transientC.current?.classList.add(
-        FACE_CLASSNAME[futureCubeState.front[tiles[2]]],
-      );
-
-      tiles.forEach(async (tile) => {
-        const control = CONTROLS[tile];
-        await control.start({
-          ...halfTurnTransform(tile, direction),
-          transition: { duration: duration / 2, ease: "easeIn" },
-        });
-        control.start({
-          ...fullTurnTransform(tile, direction),
-          transition: {
-            duration: shouldReduceMotion ? 0 : duration / 2,
-            ease: "easeOut",
-          },
-        });
+      tiles.forEach((tile, index) => {
+        const path = incoming[index];
+        if (!path) return;
+        path.setAttribute("d", tilePath(tile));
+        path.setAttribute("class", FACE_CLASSNAME[futureCubeState.front[tile]]);
+        place(path, turnStep(offsetOf(tile), 0, sign, true));
       });
-
-      await transientGroup.start({
-        ...TRANSIENT_GROUP_HALF_TURN[direction],
-        transition: { duration: duration / 2, ease: "easeIn" },
-      });
-      await transientGroup.start({
-        x: "0px",
-        y: "0px",
-        scaleX: 1,
-        scaleY: 1,
-        transition: { duration: duration / 2, ease: "easeOut" },
-      });
-    }
-    for (const tile of tiles) {
-      // hack, if using set we get an ugly white flash
-      await CONTROLS[tile].start({
-        x: "0px",
-        y: "0px",
-        scaleX: 1,
-        scaleY: 1,
-        transition: { duration: 0 },
+      await animate(0, Math.PI / 2, {
+        duration,
+        ease: "easeInOut",
+        onUpdate: (angle) =>
+          tiles.forEach((tile, index) => {
+            const offset = offsetOf(tile);
+            place(leaving[index], turnStep(offset, angle, sign, false));
+            place(incoming[index], turnStep(offset, angle, sign, true));
+          }),
       });
     }
 
-    setCubeState(futureCubeState);
+    // The new face in place, and the turning tiles back, in one frame
+    flushSync(() => setCubeState(futureCubeState));
+    leaving.forEach((path) => path?.style.removeProperty("transform"));
+    incoming.forEach((path) => path?.setAttribute("d", ""));
+
     setTimeout(
       () => setIsTurning(false),
-      shouldReduceMotion ? duration * 1000 : 70,
+      shouldReduceMotion ? duration * 1000 : 0,
     );
   };
 
@@ -1060,11 +877,14 @@ export const RubikCube: FC<Props> = ({ onSolved, onPlay }) => {
 
   return (
     <div className="relative w-full h-full">
-      <motion.svg
+      {/*
+       * The old cube's whole view box, whose turns are tuned to it, grown
+       * past the box so its face, drawn from 20 to 80, fills it
+       */}
+      <svg
         stroke="currentColor"
-        // Its face only: the tiles are drawn from 20 to 80
-        viewBox="19 19 62 62"
-        className="w-full h-full text-neutral-900 dark:text-neutral-100"
+        viewBox="0 0 100 100"
+        className="absolute -inset-1/3 w-[166.667%] h-[166.667%] pointer-events-none text-neutral-900 dark:text-neutral-100"
         strokeWidth="0.3"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -1079,37 +899,47 @@ export const RubikCube: FC<Props> = ({ onSolved, onPlay }) => {
           >
             <image href="/javi.jpg" x="20" y="20" width="60" height="60" />
           </pattern>
+          {/* The face, a hair wider for the tiles' outlines */}
+          <clipPath id="rubik-face">
+            <rect x="19.5" y="19.5" width="61" height="61" />
+          </clipPath>
         </defs>
-        {(
-          [
-            "topLeft",
-            "topCenter",
-            "topRight",
-            "centerLeft",
-            "centerCenter",
-            "centerRight",
-            "bottomLeft",
-            "bottomCenter",
-            "bottomRight",
-          ] as const
-        ).map((tile) => (
-          <motion.path
-            key={tile}
-            animate={CONTROLS[tile]}
-            d={tilePath(tile)}
-            className={FACE_CLASSNAME[cubeState.front[tile]]}
-          />
-        ))}
-        <motion.g
-          animate={transientGroup}
-          // Tuned, like the old cube's, to scale from the view box's origin
-          style={{ transformBox: "view-box", originX: 0, originY: 0 }}
-        >
-          <motion.path ref={transientA} d="" />
-          <motion.path ref={transientB} d="" />
-          <motion.path ref={transientC} d="" />
-        </motion.g>
-      </motion.svg>
+        <g clipPath="url(#rubik-face)">
+          {(
+            [
+              "topLeft",
+              "topCenter",
+              "topRight",
+              "centerLeft",
+              "centerCenter",
+              "centerRight",
+              "bottomLeft",
+              "bottomCenter",
+              "bottomRight",
+            ] as const
+          ).map((tile) => (
+            <path
+              key={tile}
+              ref={(path) => {
+                tileRefs.current[tile] = path;
+              }}
+              d={tilePath(tile)}
+              className={FACE_CLASSNAME[cubeState.front[tile]]}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
+          ))}
+          {[0, 1, 2].map((index) => (
+            <path
+              key={index}
+              ref={(path) => {
+                incomingRefs.current[index] = path;
+              }}
+              d=""
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
+          ))}
+        </g>
+      </svg>
       {/* Swiping on the face turns the row or column swiped */}
       <div
         hidden={isSolving}
