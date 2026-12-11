@@ -10,10 +10,25 @@ const ASIDES = [
   "Board Game Enthusiast",
   "Fan of Rubik's Cubes",
   "Frequent Concert-Goer",
+  "Traveler at Heart",
 ];
 
 /** Shown with the old site's cube, to play with, in place of my photo */
 const CUBE_ASIDE = "Fan of Rubik's Cubes";
+
+/** Zooms my photo out to the view behind me */
+const TRAVEL_ASIDE = "Traveler at Heart";
+
+/**
+ * The photo is the whole view; the card shows my face, scaled up from a
+ * point picked so the face fills it, and zooms out to the view when it
+ * travels. For a face at [a, a + 1/scale] of the photo (each axis), that
+ * point is scale × a / (scale − 1).
+ */
+const FACE_ZOOM = {
+  scale: 1.6,
+  transformOrigin: "50.8% 94.7%",
+};
 
 /** How long each one shows while the card is hovered */
 const CYCLE_MS = 2600;
@@ -44,7 +59,9 @@ export const IdentityCard: FC = () => {
   const [isCubeSolved, setIsCubeSolved] = useState(false);
   const aside = ASIDES[index];
   // The card shows the rest of its title only while hovered, where it can be
-  const isCube = aside === CUBE_ASIDE && (isHovered || isRevealed || hasPlayed);
+  const isShown = isHovered || isRevealed;
+  const isCube = aside === CUBE_ASIDE && (isShown || hasPlayed);
+  const isTraveling = aside === TRAVEL_ASIDE && isShown && !hasPlayed;
 
   useEffect(() => {
     if (!isCube) return;
@@ -97,17 +114,29 @@ export const IdentityCard: FC = () => {
       )}
     >
       <div className="relative shrink-0 w-20 h-20 min-[375px]:w-24 min-[375px]:h-24 sm:w-28 sm:h-28">
-        <Image
-          src="/javi.jpg"
-          alt="Photo of Javier Morales"
-          width={112}
-          height={112}
-          priority
+        <div
           className={classNames(
-            "squircle object-cover w-full h-full transition-[opacity,scale] duration-300",
+            "squircle overflow-hidden w-full h-full transition-[opacity,scale] duration-300",
             isCube && "opacity-0 scale-75",
           )}
-        />
+        >
+          <Image
+            src="/javi-travel.webp"
+            alt={
+              isTraveling
+                ? "Photo of Javier Morales on a hilltop above the sea"
+                : "Photo of Javier Morales"
+            }
+            // Big enough to stay sharp zoomed in on the face
+            width={336}
+            height={336}
+            priority
+            style={isTraveling ? undefined : FACE_ZOOM}
+            // Its own layer from the start, so the zoom doesn't begin with a pop
+            // as it gets one; moving at once and settling slowly
+            className="object-cover w-full h-full will-change-[scale] transition-[scale] duration-1000 ease-[cubic-bezier(0.25,0.8,0.25,1)] motion-reduce:transition-none"
+          />
+        </div>
         {/* Clicks here turn the cube, not the title */}
         <div
           inert={!isCube}

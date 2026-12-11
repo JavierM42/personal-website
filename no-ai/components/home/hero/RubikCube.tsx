@@ -896,7 +896,7 @@ export default function RubikCube() {
                 className="fill-primary-container/10"
               />
               <image
-                href="/no-ai/javi.jpg"
+                href="/no-ai/javi.webp"
                 x="20"
                 y="20"
                 width="60"

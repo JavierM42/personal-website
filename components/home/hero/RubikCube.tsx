@@ -897,7 +897,7 @@ export const RubikCube: FC<Props> = ({ onSolved, onPlay }) => {
             width="100"
             height="100"
           >
-            <image href="/javi.jpg" x="20" y="20" width="60" height="60" />
+            <image href="/javi.webp" x="20" y="20" width="60" height="60" />
           </pattern>
           {/* The face, a hair wider for the tiles' outlines */}
           <clipPath id="rubik-face">

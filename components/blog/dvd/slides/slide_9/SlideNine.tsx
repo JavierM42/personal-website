@@ -56,7 +56,7 @@ export default function SlideNine({
           </p>
           <div className="w-8 h-8 rounded-full shadow-md md:w-16 md:h-16 shrink-0">
             <Image
-              src="/javi.jpg"
+              src="/javi.webp"
               alt="Javi"
               width="64"
               height="64"
@@ -76,7 +76,7 @@ export default function SlideNine({
           </p>
           <div className="w-8 h-8 rounded-full shadow-md md:w-16 md:h-16 shrink-0">
             <Image
-              src="/javi.jpg"
+              src="/javi.webp"
               alt="Javi"
               width="64"
               height="64"
