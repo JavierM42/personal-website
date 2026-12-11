@@ -10,6 +10,7 @@ import {
   LensContent,
   PreviewLens,
   prepareLens,
+  useWarmLens,
 } from "./PreviewLens";
 
 /**
@@ -21,18 +22,19 @@ const lensRadii = () => {
   return [shortSide * 0.22, shortSide * 0.45];
 };
 /** Hovering for this long opens the preview, so passing over doesn't */
-const LENS_DELAY_MS = 200;
+const LENS_DELAY_MS = 120;
 /** The toggle shows its preview state first; then the blob grows out from behind it */
-const LENS_GROW_DELAY_MS = 250;
+const LENS_GROW_DELAY_MS = 80;
 const LENS_GROW: ValueAnimationTransition<number> = {
   duration: 9,
-  // 1.2s eased in and out to the first size, then a slow drift to the second
-  times: [0, 0.13, 1],
+  // 0.6s, quick out of the gate, to the first size, then a slow drift to
+  // the second
+  times: [0, 0.067, 1],
   ease: [
     // The first ends still moving and the second starts at that speed, so
     // the hand-off doesn't stall: about 40px/s on a 900px-tall window
-    [0.4, 0, 0.3, 0.8],
-    [0.2, 0.3, 0.5, 1],
+    [0.3, 0, 0.3, 0.9],
+    [0.2, 0.32, 0.5, 1],
   ],
 };
 const LENS_SHRINK = { duration: 0.4, ease: [0.4, 0, 0.2, 1] } as const;
@@ -56,6 +58,7 @@ export const usePreviewLens = ({
   content,
   measure = (button) => button.getBoundingClientRect(),
 }: Options) => {
+  useWarmLens(content);
   const shouldReduceMotion = useReducedMotion();
   const radius = useMotionValue(0);
   const pointerX = useMotionValue(0);
@@ -94,7 +97,8 @@ export const usePreviewLens = ({
     movePointer(event);
     if (event.pointerType !== "mouse" || suppressed.current !== "no") return;
     const rect = measure(event.currentTarget);
-    // Made in the background while the hover lingers, ready when it opens
+    // Usually made long before (useWarmLens); if not, in the background
+    // while the hover lingers, ready when it opens
     if (!isMounted.current) prepareLens(content, LENS_DELAY_MS * 0.75);
     window.clearTimeout(openTimer.current);
     openTimer.current = window.setTimeout(() => {

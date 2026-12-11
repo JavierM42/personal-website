@@ -3,7 +3,7 @@ import {
   useAnimationFrame,
   useReducedMotion,
 } from "framer-motion";
-import { FC, RefObject, useLayoutEffect, useRef } from "react";
+import { FC, RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { ColorScheme } from "../useColorScheme";
 import { Theme, themeClassName, themes } from "../useTheme";
 
@@ -70,6 +70,8 @@ export const PreviewLens: FC<Props> = ({
     const lens = takePreparedLens(content) ?? makeLens(content);
     const { layer } = lens;
     if (!layer.isConnected) document.documentElement.append(layer);
+    wake(layer);
+    openLenses += 1;
     // Lined up with the page as it is now
     const page = layer.querySelector<HTMLElement>(":scope > [data-page-copy]");
     if (page) {
@@ -85,6 +87,9 @@ export const PreviewLens: FC<Props> = ({
       window.removeEventListener("scroll", close);
       layer.remove();
       layerRef.current = null;
+      openLenses -= 1;
+      // The one shown is used up: make the wanted ones again, later
+      scheduleWarmUp();
     };
     // A new layer per preview: the page doesn't change while it's open
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -219,59 +224,176 @@ const makeLens = (content: LensContent): Lens => {
 };
 
 /**
- * One lens made ahead of time. While the pointer rests on a button, before
- * the preview opens, its content is copied (and its styles worked out, or
- * its page loaded) when the browser is idle, so opening the preview
- * doesn't hold up the page.
+ * Lenses made ahead of time, so opening a preview only has to reveal one the
+ * browser has already styled, laid out and drawn. Making one in the middle of
+ * a hover held up the button's own animation for a few frames.
+ *
+ * - The copies the page's preview buttons may show (useWarmLens) are made
+ *   when the browser is idle, one at a time, and kept hidden: transparent,
+ *   but drawn (will-change: opacity), with their animations paused.
+ * - Any other content (another page, in an iframe) is made while the pointer
+ *   rests on its button, and dropped if it leaves.
+ * - A change to the page makes them all stale; they're made again once it has
+ *   been quiet for a moment, and never while a preview is open.
  */
-let prepared: {
-  lens: Lens;
-  isStale: boolean;
-  observer: MutationObserver;
-} | null = null;
+type Prepared = { lens: Lens; isStale: boolean };
+const prepared = new Map<string, Prepared>();
+/** The copies wanted ready, by key, with how many buttons want each */
+const wanted = new Map<string, { content: LensContent; count: number }>();
+let openLenses = 0;
+let pageObserver: MutationObserver | null = null;
+let warmUpTimer = 0;
+let cancelWarmUpStep: (() => void) | null = null;
 let pendingPrepare: (() => void) | null = null;
 
-/** Makes the lens for this content when the browser has a moment */
-export const prepareLens = (content: LensContent, withinMs: number) => {
-  const key = keyOf(content);
-  if (prepared?.lens.key === key && !prepared.isStale) return;
-  cancelPrepare();
-  const make = () => {
-    pendingPrepare = null;
-    discardPreparedLens();
-    const lens = makeLens(content);
-    // Hidden: cut to nothing until the blob draws it
-    document.documentElement.append(lens.layer);
-    // A page that changes meanwhile (but not by the toggles' own hover
-    // states, which the copy hides) needs a fresh copy
-    const observer = new MutationObserver((records) => {
-      if (!prepared) return;
-      if (
-        records.some(
-          (record) =>
-            !(record.target instanceof Element) ||
-            !record.target.closest("[data-lens-source]"),
-        )
-      )
-        prepared.isStale = true;
-    });
-    if (content.kind === "copy")
-      observer.observe(document.body, {
-        subtree: true,
-        childList: true,
-        characterData: true,
-        attributeFilter: ["class"],
-      });
-    prepared = { lens, isStale: false, observer };
-  };
+/** How long the page must go without changes before stale copies are made again */
+const QUIET_MS = 1000;
+
+const onIdle = (callback: () => void, timeout: number) => {
   // Safari has no requestIdleCallback
   if (typeof window.requestIdleCallback === "function") {
-    const handle = requestIdleCallback(make, { timeout: withinMs });
-    pendingPrepare = () => cancelIdleCallback(handle);
-  } else {
-    const handle = window.setTimeout(make, 0);
-    pendingPrepare = () => clearTimeout(handle);
+    const handle = requestIdleCallback(callback, { timeout });
+    return () => cancelIdleCallback(handle);
   }
+  const handle = window.setTimeout(callback, 0);
+  return () => clearTimeout(handle);
+};
+
+/** Hidden, and quiet, until shown */
+const putToSleep = (layer: HTMLDivElement) => {
+  layer.style.opacity = "0";
+  // Still drawn while transparent, so showing it doesn't wait on that
+  layer.style.willChange = "opacity";
+  layer.classList.add("preview-lens-asleep");
+};
+
+const wake = (layer: HTMLDivElement) => {
+  layer.style.opacity = "";
+  layer.style.willChange = "";
+  layer.classList.remove("preview-lens-asleep");
+};
+
+/** The page as it is: no need to keep a preview of it */
+const isCurrentPage = (content: LensContent) =>
+  content.kind === "copy" &&
+  document.body.classList.contains("dark") ===
+    (content.colorScheme === "dark") &&
+  themes.every((theme) => {
+    const className = themeClassName(theme);
+    return (
+      !className ||
+      document.body.classList.contains(className) === (theme === content.theme)
+    );
+  });
+
+const drop = (key: string) => {
+  prepared.get(key)?.lens.layer.remove();
+  prepared.delete(key);
+};
+
+const store = (content: LensContent) => {
+  const key = keyOf(content);
+  drop(key);
+  const lens = makeLens(content);
+  putToSleep(lens.layer);
+  // Cut to nothing as well, until the blob draws it
+  document.documentElement.append(lens.layer);
+  prepared.set(key, { lens, isStale: false });
+  watchPage();
+};
+
+/** A change to the page (but not the toggles' own hover states) makes copies stale */
+const watchPage = () => {
+  if (pageObserver) return;
+  pageObserver = new MutationObserver((records) => {
+    if (
+      !records.some((record) => {
+        // A text change is reported on the text, inside the element it's in
+        const element =
+          record.target instanceof Element
+            ? record.target
+            : record.target.parentElement;
+        return !element?.closest("[data-lens-source]");
+      })
+    )
+      return;
+    for (const entry of Array.from(prepared.values())) entry.isStale = true;
+    scheduleWarmUp();
+  });
+  pageObserver.observe(document.body, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributeFilter: ["class"],
+  });
+};
+
+/** Makes the wanted copies that are missing or stale, once the page is quiet */
+const scheduleWarmUp = () => {
+  window.clearTimeout(warmUpTimer);
+  cancelWarmUpStep?.();
+  cancelWarmUpStep = null;
+  warmUpTimer = window.setTimeout(warmUpStep, QUIET_MS);
+};
+
+const warmUpStep = () => {
+  if (openLenses > 0) return; // Again when it closes
+  for (const [key, entry] of Array.from(prepared.entries()))
+    if (!wanted.has(key) && entry.isStale) drop(key);
+  const next = Array.from(wanted.entries()).find(([key, { content }]) => {
+    const entry = prepared.get(key);
+    if (isCurrentPage(content)) {
+      drop(key);
+      return false;
+    }
+    return !entry || entry.isStale;
+  });
+  if (!next) return;
+  // One per idle moment, so making them never holds up the page for long
+  cancelWarmUpStep = onIdle(() => {
+    cancelWarmUpStep = null;
+    if (openLenses > 0) return;
+    store(next[1].content);
+    warmUpStep();
+  }, 4000);
+};
+
+/**
+ * Keeps this button's preview made ahead, while it's on the page, with a
+ * mouse to hover it. Only copies of this page: another page would load.
+ */
+export const useWarmLens = (content: LensContent) => {
+  const key = keyOf(content);
+  useEffect(() => {
+    if (content.kind !== "copy" || !window.matchMedia("(hover: hover)").matches)
+      return;
+    const entry = wanted.get(key);
+    if (entry) entry.count += 1;
+    else wanted.set(key, { content, count: 1 });
+    scheduleWarmUp();
+    return () => {
+      const entry = wanted.get(key);
+      if (!entry) return;
+      entry.count -= 1;
+      if (entry.count === 0) {
+        wanted.delete(key);
+        drop(key);
+      }
+    };
+    // The key says all there is to the content
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+};
+
+/** Makes the lens for this content when the browser has a moment, if it isn't ready */
+export const prepareLens = (content: LensContent, withinMs: number) => {
+  const entry = prepared.get(keyOf(content));
+  if (entry && !entry.isStale) return;
+  cancelPrepare();
+  pendingPrepare = onIdle(() => {
+    pendingPrepare = null;
+    store(content);
+  }, withinMs);
 };
 
 const cancelPrepare = () => {
@@ -279,27 +401,25 @@ const cancelPrepare = () => {
   pendingPrepare = null;
 };
 
-/** Drops a lens made ahead that wasn't used, e.g. when the pointer leaves */
+/** The pointer left before the preview opened: drops what isn't kept ready */
 export const discardPreparedLens = () => {
   cancelPrepare();
-  if (!prepared) return;
-  prepared.observer.disconnect();
-  prepared.lens.layer.remove();
-  prepared = null;
+  for (const key of Array.from(prepared.keys()))
+    if (!wanted.has(key)) drop(key);
 };
 
 /** The lens made ahead for this content, if it's still current */
 const takePreparedLens = (content: LensContent) => {
   cancelPrepare();
-  const lens =
-    prepared && !prepared.isStale && prepared.lens.key === keyOf(content)
-      ? prepared.lens
-      : null;
-  if (lens) {
-    prepared!.observer.disconnect();
-    prepared = null;
-  } else discardPreparedLens();
-  return lens;
+  const key = keyOf(content);
+  const entry = prepared.get(key);
+  if (!entry) return null;
+  prepared.delete(key);
+  if (entry.isStale) {
+    entry.lens.layer.remove();
+    return null;
+  }
+  return entry.lens;
 };
 
 /**

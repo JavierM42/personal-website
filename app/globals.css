@@ -1998,3 +1998,8 @@ html:has(.nav-drawer[open]) {
     animation: none;
   }
 }
+
+/* A preview made ahead and kept hidden (PreviewLens): still until shown */
+.preview-lens-asleep * {
+  animation-play-state: paused !important;
+}
