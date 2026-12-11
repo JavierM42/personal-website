@@ -30,6 +30,21 @@ const FACE_ZOOM = {
   transformOrigin: "50.8% 94.7%",
 };
 
+const Chevron: FC<{ direction: "left" | "right" }> = ({ direction }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d={direction === "left" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"} />
+  </svg>
+);
+
 /** How long each one shows while the card is hovered */
 const CYCLE_MS = 2600;
 
@@ -40,8 +55,9 @@ const CYCLE_MS = 2600;
  * app/globals.css). It cycles through a few while hovered, and the next
  * hover picks up where the last left off, from a random start each visit;
  * it holds while the pointer is on the cube, and for good once the cube is
- * played with, keeping it out. Without hover, a first tap reveals it and
- * each tap after moves on.
+ * played with, keeping it out, until the chevrons move on. Those go through
+ * them by hand, with a mouse; without hover, a first tap reveals it and each
+ * tap after moves on.
  */
 export const IdentityCard: FC = () => {
   const [index, setIndex] = useState(0);
@@ -53,6 +69,8 @@ export const IdentityCard: FC = () => {
   // Played with the cube: it stays, and the titles stop
   const [hasPlayed, setHasPlayed] = useState(false);
   const advanceTimeout = useRef(0);
+  // Bumped when the chevrons switch, so the next turn waits a full cycle
+  const [cycleKey, setCycleKey] = useState(0);
   // A fresh cube, scrambled to solve again, each time it comes in
   const [cubeKey, setCubeKey] = useState(0);
   // The cube's title waits for it to solve itself before moving on
@@ -70,6 +88,12 @@ export const IdentityCard: FC = () => {
   }, [isCube]);
 
   const advance = () => setIndex((index) => (index + 1) % ASIDES.length);
+  const step = (by: 1 | -1) => {
+    setIndex((index) => (index + by + ASIDES.length) % ASIDES.length);
+    setCycleKey((key) => key + 1);
+    // Moving on from a cube played with lets it go, and the titles turn again
+    setHasPlayed(false);
+  };
 
   useEffect(() => {
     setCanHover(window.matchMedia("(hover: hover)").matches);
@@ -82,7 +106,7 @@ export const IdentityCard: FC = () => {
       return;
     const interval = window.setInterval(advance, CYCLE_MS);
     return () => window.clearInterval(interval);
-  }, [isHovered, isPlaying, hasPlayed, isCube, isCubeSolved]);
+  }, [isHovered, isPlaying, hasPlayed, isCube, isCubeSolved, cycleKey]);
 
   useEffect(() => () => window.clearTimeout(advanceTimeout.current), []);
 
@@ -107,7 +131,7 @@ export const IdentityCard: FC = () => {
         else setIsRevealed(true);
       }}
       className={classNames(
-        "group squircle-corners inline-flex max-w-full items-center gap-5 p-5 pr-8 mb-20 text-left bg-white border shadow-sm border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 sm:gap-7 sm:pr-12",
+        "group relative squircle-corners inline-flex max-w-full items-center gap-5 p-5 pr-8 mb-20 text-left bg-white border shadow-sm border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 sm:gap-7 sm:pr-12",
         // Keeps the rest of the title out, see .identity-aside
         hasPlayed && "identity-pinned",
         isRevealed && "identity-revealed",
@@ -183,6 +207,27 @@ export const IdentityCard: FC = () => {
           </span>
         </p>
       </div>
+      {/* With a mouse: to go through them by hand, while they show */}
+      {canHover && (
+        <div className="absolute bottom-2 right-2 flex opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+          {(
+            [
+              [-1, "left", "Previous"],
+              [1, "right", "Next"],
+            ] as const
+          ).map(([by, direction, label]) => (
+            <button
+              key={direction}
+              type="button"
+              aria-label={`${label} title`}
+              onClick={() => step(by)}
+              className="flex items-center justify-center w-7 h-7 rounded-full text-neutral-400 transition-colors hover:text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+            >
+              <Chevron direction={direction} />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

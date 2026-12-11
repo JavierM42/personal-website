@@ -387,9 +387,9 @@ const CHEVRON_ROTATION = { left: 180, right: 0, top: -90, bottom: 90 };
 /** How far outside the cube's box the buttons' middles sit, in pixels */
 const BUTTON_OUTSET = -10;
 
-/** The buttons, themed like the other squircle buttons */
+/** The buttons, round like the card's chevrons */
 const buttonClassName =
-  "squircle absolute flex items-center justify-center w-4 h-4 transition-opacity duration-300 starting:opacity-0 -translate-x-1/2 -translate-y-1/2 bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100";
+  "rounded-full absolute flex items-center justify-center w-4 h-4 transition-opacity duration-300 starting:opacity-0 -translate-x-1/2 -translate-y-1/2 bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100";
 
 const buttonPosition = (
   side: "left" | "right" | "top" | "bottom",
