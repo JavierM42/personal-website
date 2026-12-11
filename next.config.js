@@ -1,5 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The resume is the PDF itself (made by npm run resume, see app/resume-source)
+  redirects() {
+    return [
+      {
+        source: "/resume",
+        destination: "/javier-morales-resume.pdf",
+        permanent: false,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       // Import .svg files as React components

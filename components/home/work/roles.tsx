@@ -56,7 +56,7 @@ export const roles: Role[] = [
     highlights: [
       "Moved filter and pagination state into the URLs, so complex queries can be shared with a link.",
     ],
-    stack: [],
+    stack: ["TypeScript", "React"],
   },
   {
     company: "ClearSession",

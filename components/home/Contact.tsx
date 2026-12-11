@@ -1,6 +1,7 @@
 import { FC } from "react";
 import GitHubLogo from "../../assets/github.svg";
 import LinkedInLogo from "../../assets/linkedin.svg";
+import { site } from "../../lib/site";
 import { Section } from "./Section";
 
 const focusClassName =
@@ -39,6 +40,21 @@ export const Contact: FC = () => (
         >
           <GitHubLogo aria-hidden className="w-5 h-5" />
           GitHub
+        </a>
+        <a href={site.resume} target="_blank" className={secondaryClassName}>
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />
+          </svg>
+          Resume (PDF)
         </a>
       </div>
     </div>

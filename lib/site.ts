@@ -8,4 +8,8 @@ export const site = {
   email: "hi@javiermorales.dev",
   github: "https://github.com/JavierM42",
   linkedin: "https://www.linkedin.com/in/javierm42/",
+  location: "Montevideo, Uruguay",
+  timeZone: "UTC−3",
+  /** Made from /resume-source by scripts/resume-pdf.mjs; /resume redirects here */
+  resume: "/javier-morales-resume.pdf",
 };

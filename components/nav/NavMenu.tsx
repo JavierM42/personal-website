@@ -92,8 +92,15 @@ export const NavMenu: FC<Props> = ({ links }) => {
           </nav>
 
           <div className="nav-drawer-footer px-6 pt-5 pb-8 shrink-0">
-            <p className="m-0 mb-3 text-sm text-neutral-500 dark:text-neutral-400">
+            <p className="flex items-center justify-between m-0 mb-3 text-sm text-neutral-500 dark:text-neutral-400">
               Open to new opportunities
+              <a
+                href={site.resume}
+                target="_blank"
+                className="font-medium no-underline text-neutral-900 underline-offset-4 hover:underline dark:text-neutral-100"
+              >
+                Resume (PDF)
+              </a>
             </p>
             <div className="flex items-center gap-2">
               <a

@@ -8,7 +8,8 @@
     "start": "next start",
     "tsc": "tsc",
     "build:no-ai-css": "npm --prefix no-ai/css install && npm --prefix no-ai/css run build",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "resume": "node scripts/resume-pdf.mjs"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",

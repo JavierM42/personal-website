@@ -1,0 +1,198 @@
+/* The resume (app/resume-source/page.tsx): plain, on paper and on screen alike */
+
+@page {
+  size: A4;
+  margin: 14mm 15mm;
+}
+
+/* On paper, nothing of the site's page around it */
+@media print {
+  html,
+  body {
+    background: white !important;
+  }
+}
+
+.resume-screen {
+  min-height: 100vh;
+  padding: 3rem 1rem;
+  background: var(--color-neutral-100);
+}
+
+.resume {
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 14mm 15mm;
+  background: white;
+  color: var(--color-neutral-800);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.08);
+  font-family: var(--font-sans);
+  font-size: 9.5pt;
+  line-height: 1.42;
+}
+
+.resume a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media print {
+  .resume-screen {
+    padding: 0;
+    background: none;
+  }
+
+  .resume {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+.resume h1 {
+  margin: 0;
+  font-size: 22pt;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-neutral-950);
+}
+
+.resume-title {
+  margin: 3pt 0 0;
+  font-size: 11pt;
+  color: var(--color-neutral-600);
+}
+
+.resume-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16pt;
+  padding-bottom: 10pt;
+  border-bottom: 1.5pt solid var(--color-neutral-900);
+}
+
+.resume-contact {
+  margin: 0;
+  padding: 0 !important;
+  list-style: none !important;
+  text-align: right;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  color: var(--color-neutral-600);
+}
+
+.resume section {
+  margin-top: 13pt;
+}
+
+.resume h2 {
+  margin: 0 0 6pt;
+  padding-bottom: 3pt;
+  border-bottom: 0.75pt solid var(--color-neutral-300);
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-neutral-500);
+}
+
+.resume-summary {
+  margin: 0;
+  font-size: 10pt;
+}
+
+.resume-role + .resume-role {
+  margin-top: 11pt;
+}
+
+.resume-role-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12pt;
+}
+
+.resume h3,
+.resume h4 {
+  margin: 0;
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: var(--color-neutral-950);
+}
+
+.resume h4 {
+  font-size: 9.5pt;
+}
+
+.resume-muted {
+  font-weight: 400;
+  color: var(--color-neutral-500);
+}
+
+.resume-dates {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 8pt;
+  color: var(--color-neutral-500);
+}
+
+.resume-description {
+  margin: 2pt 0 0;
+}
+
+.resume ul {
+  margin: 2pt 0 0;
+  padding-left: 11pt;
+  list-style: disc;
+}
+
+.resume li::marker {
+  color: var(--color-neutral-400);
+}
+
+.resume li + li {
+  margin-top: 1pt;
+}
+
+/* A role's stack and dates, together at the right of its heading */
+.resume-meta {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10pt;
+  align-items: baseline;
+}
+
+.resume-stack {
+  font-family: var(--font-mono);
+  font-size: 7.5pt;
+  color: var(--color-neutral-400);
+}
+
+.resume-client {
+  margin-top: 7pt;
+  padding-left: 9pt;
+  border-left: 1pt solid var(--color-neutral-200);
+  break-inside: avoid;
+}
+
+.resume-skills {
+  display: grid;
+  gap: 2pt;
+  margin: 0;
+}
+
+.resume-skills div {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+}
+
+.resume-skills dt {
+  font-weight: 600;
+  color: var(--color-neutral-950);
+}
+
+.resume-skills dd {
+  margin: 0;
+}

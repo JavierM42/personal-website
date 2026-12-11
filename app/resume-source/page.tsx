@@ -1,0 +1,179 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { shortDates } from "../../components/home/work/dates";
+import { Role, roles } from "../../components/home/work/roles";
+import { site } from "../../lib/site";
+import "./resume.css";
+
+export const metadata: Metadata = {
+  title: "Resume",
+  robots: { index: false },
+};
+
+/*
+ * The resume, from the same data as the site: the page the PDF is printed
+ * from (npm run resume, see scripts/resume-pdf.mjs). Only in development:
+ * the site serves the PDF itself, at /resume.
+ */
+
+const consultancy = roles.find((role) => role.isConsultancy);
+const clients = roles.filter((role) => role.via === consultancy?.company);
+const ownRoles = roles.filter((role) => !role.via && !role.isConsultancy);
+
+/** What the roles used, grouped */
+const SKILLS = [
+  [
+    "Frontend",
+    "TypeScript, JavaScript, React, Next.js, Vue, HTML, CSS, Tailwind CSS, HTML canvas",
+  ],
+  ["Backend", "Ruby, Ruby on Rails, Elixir"],
+  [
+    "Expertise",
+    "Design systems, AI product features, real-time collaboration, A/B testing, UX",
+  ],
+];
+
+const strip = (url: string) =>
+  url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+/**
+ * A role's stack, trimmed for the resume: no Tailwind CSS, and no React
+ * where Next.js already says it
+ */
+const resumeStack = ({ stack }: Role) =>
+  stack.filter(
+    (tech) =>
+      tech !== "Tailwind CSS" &&
+      !(tech === "React" && stack.includes("Next.js")),
+  );
+
+/** A role's name and what it was, its stack, and when */
+const RoleHeading = ({
+  role,
+  title,
+  level,
+}: {
+  role: Role;
+  title: string;
+  level: "h3" | "h4";
+}) => {
+  const Heading = level;
+  return (
+    <div className="resume-role-heading">
+      <Heading>
+        {role.company} <span className="resume-muted">· {title}</span>
+      </Heading>
+      <span className="resume-meta">
+        {resumeStack(role).length > 0 && (
+          <span className="resume-stack">{resumeStack(role).join(" · ")}</span>
+        )}
+        <span className="resume-dates">{shortDates(role.dates)}</span>
+      </span>
+    </div>
+  );
+};
+
+const Highlights = ({ items }: { items: string[] }) =>
+  items.length > 0 && (
+    <ul>
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+
+export default function Resume() {
+  if (process.env.NODE_ENV === "production") notFound();
+  return (
+    <div className="resume-screen">
+      <article className="resume">
+        <header className="resume-header">
+          <div>
+            <h1>{site.name}</h1>
+            <p className="resume-title">{site.jobTitle}</p>
+          </div>
+          <ul className="resume-contact">
+            <li>
+              {site.location} · {site.timeZone}
+            </li>
+            <li>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </li>
+            <li>
+              <a href={site.url}>{strip(site.url)}</a>
+              {" · "}
+              <a href={site.github}>{strip(site.github)}</a>
+            </li>
+            <li>
+              <a href={site.linkedin}>{strip(site.linkedin)}</a>
+            </li>
+          </ul>
+        </header>
+
+        <section>
+          <p className="resume-summary">
+            Frontend-focused software engineer with over seven years of
+            experience building products for US companies. I care about great
+            user experiences and the systems behind them: design systems,
+            healthy code patterns and AI features that people actually enjoy
+            using.
+          </p>
+        </section>
+
+        <section>
+          <h2>Experience</h2>
+          {ownRoles.map((role) => (
+            <div key={role.company} className="resume-role">
+              <RoleHeading
+                role={role}
+                // Its funding first: "$40M Series B · Senior Software Engineer"
+                title={role.summary.split(" · ").reverse().join(" · ")}
+                level="h3"
+              />
+              <p className="resume-description">{role.description}</p>
+              <Highlights items={role.highlights} />
+            </div>
+          ))}
+
+          {consultancy && (
+            <div className="resume-role">
+              <RoleHeading
+                role={consultancy}
+                title={consultancy.summary}
+                level="h3"
+              />
+              <p className="resume-description">
+                A software consultancy in Montevideo building web products for
+                companies around the world: six client projects, from
+                early-stage startups to an industry-leading pharmaceutical
+                company.
+              </p>
+              {clients.map((client) => (
+                <div key={client.company} className="resume-client">
+                  <RoleHeading
+                    role={client}
+                    title={client.summary}
+                    level="h4"
+                  />
+                  <Highlights items={client.highlights} />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h2>Skills</h2>
+          <dl className="resume-skills">
+            {SKILLS.map(([name, list]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{list}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </article>
+    </div>
+  );
+}
