@@ -1521,8 +1521,9 @@ html:has(.nav-drawer[open]) {
     var(--space-glass), color-mix(in srgb, var(--surface) 80%, transparent);
 }
 
+/* The theme's panels: light or dark with the scheme, as its text is */
 .theme-space .theme-name-chip {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: var(--space-panel);
   box-shadow: inset 0 1px 0 var(--space-rim-faint);
 }
 
