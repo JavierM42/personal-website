@@ -5,8 +5,8 @@ import {
   useBaseDockTransition,
 } from "../../experience/useDockTransition";
 import { FC, ReactNode } from "react";
-import GitHubLogo from "../../../assets/github.svg";
 import LinkedInLogo from "../../../assets/linkedin.svg";
+import { site } from "../../../lib/site";
 import WithTooltip from "../../WithTooltip";
 
 const MailIcon: FC<{ className?: string }> = ({ className }) => (
@@ -25,6 +25,23 @@ const MailIcon: FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+/** A page with its corner folded and lines of text: the resume */
+const ResumeIcon: FC<{ className?: string }> = ({ className }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h4" />
+  </svg>
+);
+
 const links: {
   id: string;
   label: string;
@@ -39,17 +56,17 @@ const links: {
     icon: <MailIcon className="w-5 h-5" />,
   },
   {
+    id: "resume",
+    label: "Resume",
+    href: site.resume,
+    icon: <ResumeIcon className="w-5 h-5" />,
+    isExternal: true,
+  },
+  {
     id: "linkedin",
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/javierm42/",
     icon: <LinkedInLogo className="w-[18px] h-[18px]" />,
-    isExternal: true,
-  },
-  {
-    id: "github",
-    label: "GitHub",
-    href: "https://github.com/JavierM42",
-    icon: <GitHubLogo className="w-6 h-6" />,
     isExternal: true,
   },
 ];

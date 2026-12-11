@@ -9,7 +9,8 @@
     "tsc": "tsc",
     "build:no-ai-css": "npm --prefix no-ai/css install && npm --prefix no-ai/css run build",
     "postinstall": "patch-package",
-    "resume": "node scripts/resume-pdf.mjs"
+    "resume": "node scripts/resume-pdf.mjs",
+    "resume:personal": "node scripts/resume-pdf.mjs --personal"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",

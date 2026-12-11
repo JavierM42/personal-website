@@ -82,8 +82,31 @@ const Highlights = ({ items }: { items: string[] }) =>
     </ul>
   );
 
-export default function Resume() {
+/**
+ * The personal version's contact details, from .env.local (never committed):
+ * RESUME_PERSONAL_EMAIL and RESUME_PHONE
+ */
+const personalContact = () => {
+  const email = process.env.RESUME_PERSONAL_EMAIL;
+  const phone = process.env.RESUME_PHONE;
+  if (!email || !phone)
+    throw new Error(
+      "The personal resume needs RESUME_PERSONAL_EMAIL and RESUME_PHONE in .env.local",
+    );
+  return { email, phone };
+};
+
+export default async function Resume({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   if (process.env.NODE_ENV === "production") notFound();
+  // ?personal: with my own email and phone, for sending directly (npm run
+  // resume:personal); the site's version has the public address only
+  const personal =
+    (await searchParams).personal !== undefined ? personalContact() : null;
+  const email = personal?.email ?? site.email;
   return (
     <div className="resume-screen">
       <article className="resume">
@@ -97,7 +120,15 @@ export default function Resume() {
               {site.location} · {site.timeZone}
             </li>
             <li>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
+              <a href={`mailto:${email}`}>{email}</a>
+              {personal && (
+                <>
+                  {" · "}
+                  <a href={`tel:${personal.phone.replace(/[^+\d]/g, "")}`}>
+                    {personal.phone}
+                  </a>
+                </>
+              )}
             </li>
             <li>
               <a href={site.url}>{strip(site.url)}</a>

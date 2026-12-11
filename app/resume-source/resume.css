@@ -28,7 +28,7 @@
   box-shadow: 0 10px 40px rgb(0 0 0 / 0.08);
   font-family: var(--font-sans);
   font-size: 9.5pt;
-  line-height: 1.42;
+  line-height: 1.48;
 }
 
 .resume a {
@@ -69,7 +69,7 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 16pt;
-  padding-bottom: 10pt;
+  padding-bottom: 13pt;
   border-bottom: 1.5pt solid var(--color-neutral-900);
 }
 
@@ -84,12 +84,12 @@
 }
 
 .resume section {
-  margin-top: 13pt;
+  margin-top: 17pt;
 }
 
 .resume h2 {
-  margin: 0 0 6pt;
-  padding-bottom: 3pt;
+  margin: 0 0 8pt;
+  padding-bottom: 4pt;
   border-bottom: 0.75pt solid var(--color-neutral-300);
   font-size: 8.5pt;
   font-weight: 600;
@@ -104,7 +104,7 @@
 }
 
 .resume-role + .resume-role {
-  margin-top: 11pt;
+  margin-top: 14pt;
 }
 
 .resume-role-heading {
@@ -171,7 +171,7 @@
 }
 
 .resume-client {
-  margin-top: 7pt;
+  margin-top: 9pt;
   padding-left: 9pt;
   border-left: 1pt solid var(--color-neutral-200);
   break-inside: avoid;
@@ -179,7 +179,7 @@
 
 .resume-skills {
   display: grid;
-  gap: 2pt;
+  gap: 3pt;
   margin: 0;
 }
 
