@@ -86,7 +86,7 @@ export const roles: Role[] = [
     highlights: [
       "Built the UI library used throughout the Prisma ecosystem.",
       "Solved concurrent editing with CRDTs, plus screensharing and real-time updates.",
-      "Sped up an expensive action in a video-heavy React app by 92% with reverse portals.",
+      "Sped up an expensive action in a video-heavy React app by 92%, avoiding unnecessary remounts.",
     ],
     stack: ["TypeScript", "React", "Next.js", "Tailwind CSS"],
   },
