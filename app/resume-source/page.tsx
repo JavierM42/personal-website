@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { shortDates } from "../../components/home/work/dates";
@@ -94,6 +96,28 @@ const Highlights = ({ items }: { items: string[] }) =>
     </ul>
   );
 
+type Version = { title: string; summary: string };
+
+/** The one on the site, for any kind of role */
+const PUBLIC_VERSION: Version = {
+  title: site.jobTitle,
+  summary:
+    "Software engineer with over seven years of experience building products for US companies, strongest on the frontend. I care about great user experiences and the systems behind them: design systems, healthy code patterns and AI features that people actually enjoy using.",
+};
+
+/**
+ * Versions for specific kinds of roles, by name, from
+ * private/resume-versions.json (never committed)
+ */
+const privateVersion = (name: string): Version => {
+  const versions: Record<string, Version> = JSON.parse(
+    readFileSync(join(process.cwd(), "private/resume-versions.json"), "utf8"),
+  );
+  if (!versions[name])
+    throw new Error(`No "${name}" in private/resume-versions.json`);
+  return versions[name];
+};
+
 /**
  * The personal version's contact details, from .env.local (never committed):
  * RESUME_PERSONAL_EMAIL and RESUME_PHONE
@@ -116,8 +140,13 @@ export default async function Resume({
   if (process.env.NODE_ENV === "production") notFound();
   // ?personal: with my own email and phone, for sending directly (npm run
   // resume:personal); the site's version has the public address only
-  const personal =
-    (await searchParams).personal !== undefined ? personalContact() : null;
+  const params = await searchParams;
+  const personal = params.personal !== undefined ? personalContact() : null;
+  // ?version=name: one of the private ones (npm run resume:versions)
+  const version =
+    typeof params.version === "string"
+      ? privateVersion(params.version)
+      : PUBLIC_VERSION;
   const email = personal?.email ?? site.email;
   return (
     <div className="resume-screen">
@@ -125,7 +154,7 @@ export default async function Resume({
         <header className="resume-header">
           <div>
             <h1>{site.name}</h1>
-            <p className="resume-title">Senior Frontend Engineer</p>
+            <p className="resume-title">{version.title}</p>
           </div>
           <ul className="resume-contact">
             <li>
@@ -155,11 +184,7 @@ export default async function Resume({
 
         <section>
           <p className="resume-summary">
-            Frontend-focused software engineer, full-stack when needed, with
-            over seven years of experience building products for US companies. I
-            care about great user experiences and the systems behind them: design
-            systems, healthy code patterns and AI features that people actually
-            enjoy using.
+            {version.summary}
           </p>
         </section>
 
