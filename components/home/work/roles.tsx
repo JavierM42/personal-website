@@ -25,10 +25,10 @@ export const roles: Role[] = [
     description:
       "AirOps is a content engineering platform that helps brands win visibility in AI search. I joined as the second Frontend Engineer, shortly after the Series A.",
     highlights: [
-      "Led the implementation of the Design System, collaborating closely with the Design team.",
-      "Implemented key features for the Series B.",
-      "Worked on an AI assistant that builds and edits workflows live in the editor as you chat with it, before that was a commonplace experience.",
-      "Helped the product grow from a general LLM workflow builder into a platform for AI search.",
+      "Led the design system with the Design team: 50+ components used across three apps, through a full visual refresh and dark mode.",
+      "Built the UI for an AI copilot that creates and edits workflows from chat, from the first prototype in October 2024 to a fully automatic mode, and helped shape its architecture.",
+      "Built Brand Kit features end to end in React and Rails: drafts, version history and comparison, and AI-generated visual guidelines.",
+      "Drove frontend architecture: planned and led the move from SWR to React Query, upgraded to Tailwind 4, and turned team conventions into lint rules.",
     ],
     stack: ["TypeScript", "React", "Ruby", "Rails"],
   },

@@ -17,7 +17,19 @@ export const metadata: Metadata = {
  */
 
 const consultancy = roles.find((role) => role.isConsultancy);
-const clients = roles.filter((role) => role.via === consultancy?.company);
+/** The site has these too; the resume has to fit on a page */
+const ONLY_ON_SITE = [
+  "Worked closely with a UX expert to broaden my skills in that field.",
+];
+/** Clients with something to tell: the others are only on the site */
+const clients = roles
+  .filter(
+    (role) => role.via === consultancy?.company && role.highlights.length > 0,
+  )
+  .map((role) => ({
+    ...role,
+    highlights: role.highlights.filter((item) => !ONLY_ON_SITE.includes(item)),
+  }));
 const ownRoles = roles.filter((role) => !role.via && !role.isConsultancy);
 
 /** What the roles used, grouped */
@@ -113,7 +125,7 @@ export default async function Resume({
         <header className="resume-header">
           <div>
             <h1>{site.name}</h1>
-            <p className="resume-title">{site.jobTitle}</p>
+            <p className="resume-title">Senior Frontend Engineer</p>
           </div>
           <ul className="resume-contact">
             <li>
@@ -143,11 +155,11 @@ export default async function Resume({
 
         <section>
           <p className="resume-summary">
-            Frontend-focused software engineer with over seven years of
-            experience building products for US companies. I care about great
-            user experiences and the systems behind them: design systems,
-            healthy code patterns and AI features that people actually enjoy
-            using.
+            Frontend-focused software engineer, full-stack when needed, with
+            over seven years of experience building products for US companies. I
+            care about great user experiences and the systems behind them: design
+            systems, healthy code patterns and AI features that people actually
+            enjoy using.
           </p>
         </section>
 
