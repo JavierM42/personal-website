@@ -25,7 +25,24 @@ const subscribe = (listener: () => void) => {
 };
 const getSnapshot = () => currentTheme;
 
+/** The tab's icon, a drawing of the theme in public/icons */
+const applyFavicon = (theme: Theme) => {
+  const icon = document.querySelector<HTMLLinkElement>(
+    'link[rel="icon"][type="image/svg+xml"]',
+  );
+  const href = `/icons/${theme}.svg`;
+  if (icon && icon.getAttribute("href") !== href) icon.href = href;
+};
+
+/** Next puts the default icon back on each page it goes to: switch it again */
+const keepFavicon = () => {
+  const observer = new MutationObserver(() => applyFavicon(currentTheme));
+  observer.observe(document.head, { childList: true });
+  return () => observer.disconnect();
+};
+
 const applyTheme = (theme: Theme) => {
+  applyFavicon(theme);
   for (const other of themes) {
     const className = themeClassName(other);
     if (className) document.body.classList.toggle(className, other === theme);
@@ -64,6 +81,7 @@ export const useTheme = () => {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useEffect(() => applyTheme(theme), [theme]);
+  useEffect(keepFavicon, []);
   useEffect(warmThemeFonts, []);
 
   const setTheme = useCallback(

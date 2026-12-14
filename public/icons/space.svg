@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <linearGradient id="sky" x1=".35" y1="0" x2=".65" y2="1">
+    <stop stop-color="#3b2363" />
+    <stop offset=".45" stop-color="#7a3b78" />
+    <stop offset=".75" stop-color="#c8607a" />
+    <stop offset="1" stop-color="#f08f6e" />
+  </linearGradient>
+  <clipPath id="planet"><circle cx="16" cy="15.5" r="8" /></clipPath>
+  <path fill="url(#sky)" d="M0 16C0 3.2 3.2 0 16 0s16 3.2 16 16-3.2 16-16 16S0 28.8 0 16Z" />
+  <!-- The ring, the planet over its far side, then its near side, with a gap over the planet -->
+  <g transform="rotate(-22 16 16)" fill="none" stroke="#fff" stroke-width="2.25" stroke-linecap="round">
+    <ellipse cx="16" cy="16" rx="13" ry="3.75" />
+    <circle cx="16" cy="15.5" r="8" fill="#ffc98f" stroke="none" />
+    <path clip-path="url(#planet)" stroke="#8a4279" stroke-width="5" d="M3 16a13 3.75 0 0 0 26 0" />
+    <path d="M3 16a13 3.75 0 0 0 26 0" />
+  </g>
+</svg>

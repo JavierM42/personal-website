@@ -41,10 +41,15 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: "/favicon/favicon.svg",
-    apple: "/favicon/apple-touch-icon.png",
+    // The default theme's; useTheme switches the SVG along with the theme. The
+    // PNG is for browsers without SVG favicons. /no-ai has its own, in /favicon
+    icon: [
+      { url: "/icons/minimal-48.png", type: "image/png", sizes: "48x48" },
+      { url: "/icons/minimal.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
   },
-  manifest: "/favicon/site.webmanifest",
+  manifest: "/icons/site.webmanifest",
 };
 
 export const viewport: Viewport = {
