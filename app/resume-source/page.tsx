@@ -194,6 +194,19 @@ export default async function Resume({
         </section>
 
         <section>
+          <h2>Education</h2>
+          <div className="resume-role-heading">
+            <h3>
+              Universidad de la República{" "}
+              <span className="resume-muted">
+                · Engineering Degree in Computer Science
+              </span>
+            </h3>
+            <span className="resume-dates">2014 – 2019</span>
+          </div>
+        </section>
+
+        <section>
           <h2>Skills</h2>
           <dl className="resume-skills">
             {SKILLS.map(([name, list]) => (

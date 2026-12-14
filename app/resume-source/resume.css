@@ -2,7 +2,7 @@
 
 @page {
   size: A4;
-  margin: 14mm 15mm;
+  margin: 11mm 15mm;
 }
 
 /* On paper, nothing of the site's page around it */
@@ -28,7 +28,7 @@
   box-shadow: 0 10px 40px rgb(0 0 0 / 0.08);
   font-family: var(--font-sans);
   font-size: 9.5pt;
-  line-height: 1.48;
+  line-height: 1.42;
 }
 
 .resume a {
@@ -84,11 +84,11 @@
 }
 
 .resume section {
-  margin-top: 17pt;
+  margin-top: 12pt;
 }
 
 .resume h2 {
-  margin: 0 0 8pt;
+  margin: 0 0 6pt;
   padding-bottom: 4pt;
   border-bottom: 0.75pt solid var(--color-neutral-300);
   font-size: 8.5pt;
@@ -104,7 +104,7 @@
 }
 
 .resume-role + .resume-role {
-  margin-top: 14pt;
+  margin-top: 11pt;
 }
 
 .resume-role-heading {
@@ -171,7 +171,7 @@
 }
 
 .resume-client {
-  margin-top: 9pt;
+  margin-top: 7pt;
   padding-left: 9pt;
   border-left: 1pt solid var(--color-neutral-200);
   break-inside: avoid;
