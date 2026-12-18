@@ -96,7 +96,15 @@ const Highlights = ({ items }: { items: string[] }) =>
     </ul>
   );
 
-type Version = { title: string; summary: string };
+type Version = {
+  title: string;
+  summary: string;
+  /**
+   * Bullets to use in place of a company's, by its name: reordered, reworded
+   * or left out for the kind of role. The others keep the site's.
+   */
+  highlights?: Record<string, string[]>;
+};
 
 /** The one on the site, for any kind of role */
 const PUBLIC_VERSION: Version = {
@@ -115,6 +123,10 @@ const privateVersion = (name: string): Version => {
   );
   if (!versions[name])
     throw new Error(`No "${name}" in private/resume-versions.json`);
+  // A misspelled company would quietly keep its usual bullets
+  for (const company of Object.keys(versions[name].highlights ?? {}))
+    if (!roles.some((role) => role.company === company))
+      throw new Error(`No role at "${company}", in the "${name}" version`);
   return versions[name];
 };
 
@@ -199,7 +211,9 @@ export default async function Resume({
                 level="h3"
               />
               <p className="resume-description">{role.description}</p>
-              <Highlights items={role.highlights} />
+              <Highlights
+                items={version.highlights?.[role.company] ?? role.highlights}
+              />
             </div>
           ))}
 
@@ -223,7 +237,11 @@ export default async function Resume({
                     title={client.summary}
                     level="h4"
                   />
-                  <Highlights items={client.highlights} />
+                  <Highlights
+                    items={
+                      version.highlights?.[client.company] ?? client.highlights
+                    }
+                  />
                 </div>
               ))}
             </div>
