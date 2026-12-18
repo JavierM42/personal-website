@@ -28,7 +28,7 @@ export const roles: Role[] = [
       "Led the design system with the Design team: 50+ components used across three apps, through a full visual refresh and dark mode.",
       "Built the UI for an AI copilot that creates and edits workflows from chat, from the first prototype in October 2024 to a fully automatic mode, and helped shape its architecture.",
       "Built Brand Kit features end to end in React and Rails: drafts, version history and comparison, and AI-generated visual guidelines.",
-      "Drove frontend architecture: planned and led the move from SWR to React Query, upgraded to Tailwind 4, and turned team conventions into lint rules.",
+      "Upgraded to Tailwind 4, led the move from SWR to React Query, and turned team conventions into lint rules.",
     ],
     stack: ["TypeScript", "React", "Ruby", "Rails"],
   },
@@ -84,6 +84,7 @@ export const roles: Role[] = [
     description:
       "Prisma is an online school. We built its videoconferencing app with interactive lesson slides from scratch.",
     highlights: [
+      "Shaped new features with the CEO, Product Manager and Lead Designer in weekly sessions.",
       "Built the UI library used throughout the Prisma ecosystem.",
       "Solved concurrent editing with CRDTs, plus screensharing and real-time updates.",
       "Sped up an expensive action in a video-heavy React app by 92%, avoiding unnecessary remounts.",
